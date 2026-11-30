@@ -206,6 +206,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px}
 .aerr{background:var(--badsoft);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
 .aok{background:var(--soft);color:var(--ink);border-radius:12px;padding:12px;font-size:15px;margin-bottom:12px}
 .adiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 4px}.adiv::before,.adiv::after{content:"";flex:1;height:1px;background:var(--line)}
+.sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:4px 0 6px}.sbar i{display:block;height:100%}
+.sleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:8px}.sleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
+.srow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.srow span:last-child{text-align:right;color:var(--mute)}.srow b{color:var(--ink)}
 .toast{z-index:40!important;display:flex;align-items:center;white-space:nowrap;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:5}
 </style>
 </head>
@@ -497,6 +500,9 @@ function vHoy(){
      h+='<p class="muted" style="margin-bottom:0">¿Marcaste algo por error? Toca <b>↩ Deshacer</b> y vuelve a tu lista.</p>'}
    else h+='<p class="muted" style="margin:0">Aún nada. ¡La primera es la más difícil! 💪</p>';
    h+='</div>'}
+  {const G=sesGroups(D);if(G.length){const tf=G.reduce((a,g)=>a+g.focus,0),ns=G.reduce((a,g)=>a+g.list.length,0);
+   h+='<div class="card"><h3>⏱ Mi tiempo con cronómetro '+(isToday?'hoy':'este día')+'</h3><p class="muted" style="margin-top:-4px">'+fmtS(tf)+' enfocado en '+ns+' sesión'+(ns===1?'':'es')+'. Toca una tarea para ver su resumen.</p>';
+   h+=G.map(g=>'<button class="row" data-act="sesv" data-g="'+esc(g.k)+'"><span class="nm">'+esc(g.title)+'<small>'+g.list.length+' sesión'+(g.list.length===1?'':'es')+(g.exits?' · '+g.exits+' sin terminar':'')+'</small></span><span class="pr '+(g.done?'m':'b')+'">'+(g.done?'✅':'⏳')+' '+fmtS(g.focus)+'</span></button>').join('')+'</div>'}}
   // prioridades
   h+='<div class="card"><h3>🎯 Mis 3 prioridades</h3>';
   for(let i=0;i<3;i++){const on=(tops.ok||[]).includes(i)&&tops.t[i];h+='<div class="top '+(on?'on':'')+'"><b>'+(i+1)+'</b><input type="text" maxlength="90" data-top="'+i+'" placeholder="'+['Lo más importante de hoy','Segunda prioridad','Tercera prioridad'][i]+'" value="'+esc(tops.t[i]||'')+'">'+(tops.t[i]&&!on?'<button class="play" data-act="focus" data-k="p" data-id="'+i+'" aria-label="Empezar con temporizador">▶</button>':'')+'<span class="box" data-act="topok" data-i="'+i+'" role="checkbox" aria-checked="'+(on?'true':'false')+'" tabindex="0"></span></div>'}
@@ -659,6 +665,7 @@ document.addEventListener('click',e=>{
     savePlan();toast('Rutina cargada: ajústala a tu gusto');
   }
   else if(a==='inst'){showInstall()}
+  else if(a==='sesv'){const g=sesGroups(S.hoy).find(x=>x.k===b.dataset.g);if(g)showSes(g.list,g.title)}
   else if(a==='acct'){acctAction()}
   else if(a==='bkexp'){bkExport()}
   else if(a==='bkimp'){const f=$('#bkf');if(f)f.click()}
@@ -761,6 +768,7 @@ function nextModal(){
   if(q.t==='lvl'){const p=plant(q.L);h+='<div class="em">'+p[0]+'</div><h2>¡Nivel '+q.L+'!</h2><p>Tu planta creció: ahora es <b>'+p[1]+'</b>. Todo eso lo hiciste tú 💜</p><button class="btn p" data-act="mclose">¡Genial!</button>';fanfare();confetti(true)}
   else if(q.t==='goal'){const s=goalStreak();h+='<div class="em">🎯</div><h2>¡Meta del día cumplida!</h2><p>'+(s>1?'🔥 Racha de <b>'+s+' días</b>. ':'')+'Te ganaste un cofre sorpresa.</p><button class="chest" data-act="chest" aria-label="Abrir cofre">🎁</button><p style="margin-top:6px">Tócalo para abrirlo</p>';fanfare();confetti(true)}
   else if(q.t==='chest'){h+='<div class="em">🎉</div><h2>Tu recompensa:</h2><p style="font-size:20px;color:var(--ink);font-weight:700">'+esc(q.r)+'</p><p>Disfrútala sin culpa: te la ganaste.</p><button class="btn p" data-act="mclose">¡A disfrutar!</button>'}
+  else if(q.t==='ses'){h+='<h2>📊 '+esc(q.title||'Resumen')+'</h2>'+q.list.map(x=>'<div style="text-align:left;margin-bottom:12px"><p style="margin:0 0 6px;color:var(--ink)"><b>'+esc(x.title)+'</b></p>'+sesHTML(x)+'</div>').join('<hr style="border:0;border-top:1px solid var(--line);margin:12px 0">')+'<button class="btn p" data-act="mclose" style="width:100%">Cerrar</button>'}
   else if(q.t==='bdg'){h+='<div class="em">'+q.b[1]+'</div><h2>Nueva insignia</h2><p><b style="color:var(--ink)">'+esc(q.b[2])+'</b><br>'+esc(q.b[3])+'</p><button class="btn p" data-act="mclose">¡Bien!</button>';ding();confetti(false)}
   h+='</div>';m.innerHTML=h;m.hidden=false;
 }
@@ -893,10 +901,67 @@ function itemOf(k,id,date){
   return null;
 }
 function skey(f){return f.k==='p'?'p:'+f.date+':'+f.id:f.k+':'+f.id}
+// ===== registro de sesiones con cronómetro =====
+function stNew(f){return {start:0,plan:f.dur,focus:0,pause:0,pauses:0,adds:0,addSec:0,breaks:0,brk:0,idle:0,aways:0,away:0,awayAt:0,exits:0,last:0}}
+function acct(){
+  const f=S.f;if(!f||!f.st||!f.st.start)return;const st=f.st,now=Date.now(),d=now-st.last;
+  if(d<=0||f.phase==='win'){st.last=now;return}
+  if(f.run){const a=Math.max(0,Math.min(now,f.end)-st.last);if(f.phase==='break')st.brk+=a;else st.focus+=a;st.idle+=Math.max(0,d-a)}
+  else if(f.phase==='work')st.pause+=d;
+  else if(f.phase==='break')st.brk+=d;
+  else st.idle+=d;
+  st.last=now;
+}
+function logSes(done){
+  const f=S.f;if(!f||!f.st||!f.st.start)return null;acct();const st=f.st;f.sid=f.sid||uid();
+  const r=ms=>Math.round(ms/1000);
+  const x={id:f.sid,k:f.k,iid:f.id,title:f.title,date:tdy(),start:st.start,end:Date.now(),plan:st.plan,focus:r(st.focus),pause:r(st.pause),pauses:st.pauses,adds:st.adds,addSec:st.addSec,breaks:st.breaks,brk:r(st.brk),idle:r(st.idle),aways:st.aways,away:r(st.away),exits:st.exits,done:!!done};
+  S.plan.ses=(S.plan.ses||[]).filter(y=>y.id!==x.id);S.plan.ses.push(x);if(S.plan.ses.length>400)S.plan.ses=S.plan.ses.slice(-400);
+  return x;
+}
+document.addEventListener('visibilitychange',()=>{
+  const f=S.f;if(!f||!f.st||!f.st.start||f.phase==='win')return;const st=f.st,now=Date.now();
+  if(document.visibilityState==='hidden'){if(f.run&&f.phase==='work')st.awayAt=now}
+  else if(st.awayAt){const d=now-st.awayAt;st.awayAt=0;if(d>3000){st.aways++;st.away+=d}acct();persistF();if(S.f)rFsoft()}
+});
+const fmtS=sec=>{sec=Math.round(sec||0);if(sec<60)return sec+' s';const m=Math.round(sec/60);return m<60?m+' min':Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':'')};
+const hmT=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+function sesHTML(x){
+  const tot=Math.max(1,Math.round((x.end-x.start)/1000)),sin=x.pause+x.idle,sum=Math.max(1,x.focus+sin+x.brk);
+  const w=v=>(100*v/sum).toFixed(1)+'%';
+  let h='<div class="sbar" aria-hidden="true"><i style="width:'+w(x.focus)+';background:var(--pri)"></i><i style="width:'+w(sin)+';background:var(--c2)"></i><i style="width:'+w(x.brk)+';background:var(--c1)"></i></div>';
+  h+='<div class="sleg"><span><i style="background:var(--pri)"></i>Enfocado</span><span><i style="background:var(--c2)"></i>Sin darle</span>'+(x.brk?'<span><i style="background:var(--c1)"></i>Descanso</span>':'')+'</div>';
+  const R=[['⏱','Tiempo enfocado','<b>'+fmtS(x.focus)+'</b> de '+fmtS(x.plan)+' planeados'],['🕐','De principio a fin',hmT(x.start)+' – '+hmT(x.end)+' ('+fmtS(tot)+')']];
+  R.push(['⏸','Pausas',x.pauses?x.pauses+(x.pauses===1?' vez':' veces')+' · '+fmtS(x.pause):'Ninguna 👏']);
+  if(x.idle>=10)R.push(['😴','Esperando después de que sonó',fmtS(x.idle)]);
+  R.push(['➕','Tiempo agregado',x.adds?'+'+Math.round(x.addSec/60)+' min ('+x.adds+(x.adds===1?' vez':' veces')+')':'Ninguno']);
+  if(x.breaks)R.push(['☕','Descansos',x.breaks+' · '+fmtS(x.brk)]);
+  R.push(['📱','Saliste de la app',x.aways?x.aways+(x.aways===1?' vez':' veces')+' · '+fmtS(x.away)+' fuera':'Ni una vez 🎯']);
+  if(x.exits)R.push(['🚪','Saliste del cronómetro','Sin terminar la tarea']);
+  R.push(['🏁','Resultado',x.done?'✅ Terminada':'⏳ Sin terminar (puedes retomarla)']);
+  h+=R.map(r=>'<div class="srow"><span>'+r[0]+' '+r[1]+'</span><span>'+r[2]+'</span></div>').join('');
+  let tip='';
+  if(x.done&&x.focus>=x.plan*.9&&x.focus<=x.plan*1.25)tip='¡Cumpliste el tiempo que te propusiste! 💪';
+  else if(x.done&&x.focus<x.plan*.9)tip='¡Terminaste antes de lo planeado! ⚡ La próxima vez puedes planear menos tiempo.';
+  else if(x.focus>x.plan*1.25)tip='Te tomó más de lo planeado. La próxima vez date unos '+Math.ceil(x.focus/300)*5+' min.';
+  if(sin>x.focus&&sin>120)tip+=(tip?' ':'')+'Estuviste más tiempo detenido que enfocado: prueba sesiones cortas de 5 o 10 min.';
+  if(x.aways>=3)tip+=(tip?' ':'')+'Te saliste varias veces de la app: prueba activar “No molestar” mientras trabajas.';
+  if(!x.done&&!tip)tip='No pasa nada: cada minuto cuenta. Retómala cuando puedas 💜';
+  if(tip)h+='<div class="cheer" style="text-align:left;margin-bottom:0">'+tip+'</div>';
+  return '<div class="ses">'+h+'</div>';
+}
+function showSes(list,title){
+  S.mq.push({t:'ses',list,title});if($('#modal').hidden)nextModal();
+}
+function sesGroups(D){
+  const L=(S.plan.ses||[]).filter(x=>x.date===D),G={};
+  L.forEach(x=>{const k=x.k+':'+x.iid;(G[k]=G[k]||{k,title:x.title,list:[],focus:0,done:false,exits:0}).list.push(x);G[k].focus+=x.focus;if(x.done)G[k].done=true;if(!x.done)G[k].exits++;G[k].title=x.title});
+  return Object.values(G).sort((a,b)=>b.list[b.list.length-1].end-a.list[a.list.length-1].end);
+}
 function openF(k,id,key){
   if(S.f&&S.f.run){toast('Ya tienes un temporizador corriendo');rF();return}
   const date=(k==='p'||k==='b')?S.hoy:tdy(),it=itemOf(k,id,date);if(!it)return;
-  S.f={k,id,key:key||'',date,title:it.title,sub:it.sub,dur:it.dur*60,left:it.dur*60,run:false,end:0,acc:0,last:0,phase:'work',msg:pick(ANIMO)};
+  S.f={k,id,key:key||'',date,title:it.title,sub:it.sub,dur:it.dur*60,left:it.dur*60,run:false,end:0,acc:0,last:0,phase:'work',msg:pick(ANIMO)};S.f.st=stNew(S.f);
   persistF();rF();
 }
 function ensureAudio(){try{S.ac=S.ac||new (window.AudioContext||window.webkitAudioContext)();if(S.ac.resume)S.ac.resume()}catch(e){}}
@@ -907,15 +972,15 @@ function beep(){
 }
 const leftNow=f=>f.run?Math.max(0,Math.ceil((f.end-Date.now())/1000)):f.left;
 function tickAcc(){const f=S.f;if(f&&f.run&&f.phase==='work'){const n=Date.now(),e=Math.min(n,f.end);f.acc+=Math.max(0,e-f.last);f.last=n}}
-function startF(){ensureAudio();const f=S.f;if(f.left<=0)f.left=f.dur=300;f.run=true;f.end=Date.now()+f.left*1000;f.last=Date.now();persistF();rF()}
-function pauseF(){tickAcc();const f=S.f;f.left=leftNow(f);f.run=false;persistF();rF()}
+function startF(){ensureAudio();const f=S.f;if(!f.st)f.st=stNew(f);acct();if(!f.st.start){f.st.start=Date.now();f.st.plan=f.dur;f.st.last=Date.now()}if(f.left<=0)f.left=f.dur=300;f.run=true;f.end=Date.now()+f.left*1000;f.last=Date.now();persistF();rF()}
+function pauseF(){acct();if(S.f.st&&S.f.phase==='work')S.f.st.pauses++;tickAcc();const f=S.f;f.left=leftNow(f);f.run=false;persistF();rF()}
 function commitMin(){
   tickAcc();const f=S.f;if(!f)return false;const m=Math.round(f.acc/60000);f.acc=0;
   if(m>0){S.plan.fmin=S.plan.fmin||{};S.plan.fmin[tdy()]=(S.plan.fmin[tdy()]||0)+m;award(m,{quiet:true});return true}return false;
 }
-function breakF(){commitMin();const f=S.f;f.phase='break';f.dur=f.left=300;savePlan();startF()}
+function breakF(){acct();if(S.f.st)S.f.st.breaks++;commitMin();const f=S.f;f.phase='break';f.dur=f.left=300;savePlan();startF()}
 function doneF(){
-  const f=S.f;commitMin();
+  const f=S.f;acct();f.ses=logSes(true);commitMin();
   if(f.k==='h'){const k=f.key||f.date,arr=S.me.done[k]||(S.me.done[k]=[]);if(!arr.includes(f.id))arr.push(f.id);saveMe()}
   else if(f.k==='b'){const arr=S.plan.bdone[f.date]||(S.plan.bdone[f.date]=[]);if(!arr.includes(f.id))arr.push(f.id)}
   else if(f.k==='t'){const t=S.plan.todo.find(x=>x.id===f.id);if(t){t.done=true;t.fin=Date.now()}}
@@ -925,7 +990,7 @@ function doneF(){
   f.run=false;f.phase='win';f.done=true;f.msg=pick(BRAVO);savePlan();persistF();rF();
   f.pts=({h:10,b:10,p:20}[f.k]||(S.plan.todo.find(x=>x.id===f.id)||{}).p==='a'&&25||15)+5;award(f.pts,{done:true});
 }
-function exitF(){if(commitMin())savePlan();S.f=null;persistF();rF();render()}
+function exitF(){let x=null;if(S.f&&!S.f.done&&S.f.st&&S.f.st.start){S.f.st.exits++;x=logSes(false)}if(commitMin()||x)savePlan();S.f=null;persistF();rF();render();if(x)showSes([x],'Saliste de la tarea')}
 function whatNow(){
   const D=tdy(),hm=nowHM();S.hoy=D;
   const B=blocksFor(D),bd=S.plan.bdone[D]||[],cur=B.find(b=>b.a<=hm&&hm<b.b&&!bd.includes(b.id));
@@ -948,7 +1013,7 @@ function rF(){
   const fm=(S.plan.fmin||{})[tdy()]||0,wn=(S.plan.wins||{})[tdy()]||0;
   let h='<div class="fw">';
   if(f.phase==='win'){
-    h+='<div class="party">🎉</div><div class="ft">'+esc(f.msg)+'</div><p class="muted">'+esc(f.title)+'</p><p>⏱ '+durTxt(fm)+' de enfoque hoy · 🏆 '+wn+' logro'+(wn===1?'':'s')+' hoy</p>';
+    h+='<div class="party">🎉</div><div class="ft">'+esc(f.msg)+'</div><p class="muted">'+esc(f.title)+'</p>'+(f.ses?'<div class="card" style="text-align:left"><h3>📊 Resumen de tu sesión</h3>'+sesHTML(f.ses)+'</div>':'')+'<p>⏱ '+durTxt(fm)+' de enfoque hoy · 🏆 '+wn+' logro'+(wn===1?'':'s')+' hoy</p>';
     h+='<div class="fbtns"><button class="btn p" data-act="fnext">⚡ Siguiente tarea</button><button class="btn" data-act="fbreak">☕ Descanso 5 min</button><button class="btn" data-act="fexit">Cerrar</button></div><button class="btn" data-act="fundo" style="border:0;background:none;color:var(--mute)">↩ Aún no lo terminaba (deshacer)</button></div>';
     el.innerHTML=h;paint();return;
   }
@@ -985,7 +1050,7 @@ function paint(){
 }
 setInterval(()=>{
   const f=S.f;if(!f||!f.run)return;
-  tickAcc();
+  acct();tickAcc();
   if(leftNow(f)<=0){f.run=false;f.left=0;f.phase=f.phase==='break'?'bend':'ended';if(f.phase==='ended')f.msg='';beep();persistF();rF();if(commitMin())savePlan()}
   else paint();
 },1000);
@@ -995,12 +1060,12 @@ document.addEventListener('click',e=>{
   if(a==='fstart')startF();
   else if(a==='fpause')pauseF();
   else if(a==='fdur'){f.dur=f.left=+b.dataset.m*60;persistF();rF()}
-  else if(a==='fmore'){if(f.phase==='ended'){f.phase='work';f.left=f.dur=300;startF()}else if(f.run){f.end+=300000;f.dur+=300;persistF();paint()}else{f.left+=300;f.dur+=300;persistF();rF()}toast('+5 minutos')}
+  else if(a==='fmore'){acct();if(f.st){f.st.adds++;f.st.addSec+=300}if(f.phase==='ended'){f.phase='work';f.left=f.dur=300;startF()}else if(f.run){f.end+=300000;f.dur+=300;persistF();paint()}else{f.left+=300;f.dur+=300;persistF();rF()}toast('+5 minutos')}
   else if(a==='fdone')doneF();
   else if(a==='fbreak')breakF();
-  else if(a==='fback'){if(f.done){exitF();return}f.run=false;f.phase='work';f.dur=f.left=600;f.msg=pick(ANIMO);persistF();rF()}
+  else if(a==='fback'){acct();if(f.done){exitF();return}f.run=false;f.phase='work';f.dur=f.left=600;f.msg=pick(ANIMO);persistF();rF()}
   else if(a==='fexit')exitF();
-  else if(a==='fundo'){
+  else if(a==='fundo'){S.plan.ses=(S.plan.ses||[]).filter(x=>x.id!==f.sid);f.ses=null;if(f.st)f.st.last=Date.now();
     if(f.k==='h'){const arr=S.me.done[f.key||f.date]||[];const i=arr.indexOf(f.id);if(i>=0)arr.splice(i,1);saveMe()}
     else if(f.k==='b'){const arr=S.plan.bdone[f.date]||[];const i=arr.indexOf(f.id);if(i>=0)arr.splice(i,1)}
     else if(f.k==='t'){const t=S.plan.todo.find(x=>x.id===f.id);if(t){t.done=false;t.fin=0}}
