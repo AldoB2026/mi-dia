@@ -118,7 +118,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .faces{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
 .faces button{font-size:26px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 10px;opacity:.55}
 .faces button.on{opacity:1;border-color:var(--pri);background:var(--soft)}
-textarea,input[type=text],input[type=time],input[type=date],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
+textarea,input[type=text],input[type=email],input[type=password],input[type=time],input[type=date],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;min-width:0}
 textarea{min-height:90px;resize:vertical}
 label.lb{font-size:14px;font-weight:600;display:block;margin:10px 0 4px}
 .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
@@ -192,12 +192,27 @@ details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){.party{animation:none}}
 .undo{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--mute)}
 .toast button{margin-left:12px;background:none;border:0;color:#FBBF24;font-weight:700;font-size:14px;padding:0}
+.sync{font-size:12px;color:var(--mute);margin:-8px 0 10px;min-height:16px}
+.sync[data-s="err"],.sync[data-s="off"]{color:var(--bad)}
+#auth{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(30px + env(safe-area-inset-bottom,0px))}
+#auth .aw{max-width:400px;margin:0 auto}
+#auth .alogo{font-size:66px;text-align:center;margin-top:24px;line-height:1.1}
+#auth h2{text-align:center;margin:4px 0 6px;font-size:26px}
+#auth .asub{text-align:center;color:var(--mute);margin:0 0 16px}
+#auth .btn.abtn{padding:14px;font-size:17px;width:100%}
+#auth .pw{position:relative}#auth .pw input{padding-right:48px}#auth .pw .alink{position:absolute;right:2px;top:50%;transform:translateY(-50%)}
+#auth .arow{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px}
+.alink{border:0;background:none;color:var(--pri);font-weight:600;padding:10px 6px;font-size:15px}
+.aerr{background:var(--badsoft);color:var(--bad);border-radius:12px;padding:10px 12px;font-size:14px;margin-bottom:12px}
+.aok{background:var(--soft);color:var(--ink);border-radius:12px;padding:12px;font-size:15px;margin-bottom:12px}
+.adiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13px;margin:18px 0 4px}.adiv::before,.adiv::after{content:"";flex:1;height:1px;background:var(--line)}
 .toast{z-index:40!important;display:flex;align-items:center;white-space:nowrap;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:5}
 </style>
 </head>
 <body>
 <main>
   <div class="hrow"><h1>Mi día</h1><button class="inst" id="instb" data-act="inst">📲 Instalar</button></div>
+  <div id="sync" class="sync"></div>
   <p class="sub">Tu organizador personal: agenda, prioridades, pendientes y hábitos. Toca ▶ en cualquier tarea para enfocarte con temporizador.</p>
   <div class="stick">
   <div id="hdr"></div>
@@ -217,22 +232,163 @@ details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px}
 <div id="modal" hidden role="dialog" aria-modal="true"></div>
 <canvas id="cf" aria-hidden="true"></canvas>
 <div id="toast" class="toast" hidden></div>
+<script src="supabase.js"></script>
 <script>
-// ===== almacenamiento local (versión app instalable) =====
-const LocalDB=(()=>{
-  const mem={},subs={};
-  const rd=k=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return mem[k]||null}};
-  const wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){mem[k]=v}};
-  const snap=v=>({exists:!!v,data:()=>v?JSON.parse(JSON.stringify(v)):undefined});
-  return {collection(path){return {doc(name){const k='midia:'+path+'/'+name;return {
-    set(v){wr(k,v);const c=JSON.parse(JSON.stringify(v));(subs[k]||[]).forEach(cb=>{try{cb(snap(c))}catch(e){}});return Promise.resolve()},
-    get(){return Promise.resolve(snap(rd(k)))},
-    onSnapshot(cb){(subs[k]=subs[k]||[]).push(cb);setTimeout(()=>cb(snap(rd(k))),0);return ()=>{subs[k]=subs[k].filter(x=>x!==cb)}}
-  }}}}};
-})();
-window.claude={use:async n=>n==='db'?LocalDB:n==='user'?{id:async()=>'yo',profiles:async()=>({})}:null};
+// ===== cuenta y sincronización en la nube (Supabase) =====
+const SB_URL='https://crgnkbnesmrupxmmgzad.supabase.co',SB_KEY='sb_publishable_ikPRWInsRYJKU9stmpXb2A_beDADu1j';
+const DOCS=['tareas','plan','notas'],PFX='midia:data/users/yo/';
+const SY={sb:null,user:null,mode:null,subs:{},timer:null,chan:null,state:'',started:false,recovery:false};
+const LS={get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+SY.dev=LS.get('midia_dev')||(()=>{const d=Math.random().toString(36).slice(2,10);LS.set('midia_dev',d);return d})();
+const metaOf=n=>LS.get('midia_meta:'+n)||{t:0,dirty:false,rt:null};
+const setMeta=(n,m)=>LS.set('midia_meta:'+n,m);
+const snapOf=v=>({exists:!!v,data:()=>v?JSON.parse(JSON.stringify(v)):undefined});
+function emit(n){const v=LS.get(PFX+n);(SY.subs[n]||[]).forEach(cb=>{try{cb(snapOf(v))}catch(e){}})}
+const SyncDB={collection(){return {doc(name){return {
+  set(v){LS.set(PFX+name,v);const m=metaOf(name);m.t=Date.now();m.dirty=true;setMeta(name,m);emit(name);schedulePush();return Promise.resolve()},
+  get(){return Promise.resolve(snapOf(LS.get(PFX+name)))},
+  onSnapshot(cb){(SY.subs[name]=SY.subs[name]||[]).push(cb);setTimeout(()=>cb(snapOf(LS.get(PFX+name))),0);return ()=>{}}
+}}}}};
+let bootResolve;const bootP=new Promise(r=>bootResolve=r);
+window.claude={use:async n=>{await bootP;return n==='db'?SyncDB:n==='user'?{id:async()=>'yo',profiles:async()=>({})}:null}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+const ST={ok:'☁️ Sincronizado',saving:'⏳ Guardando…',off:'📴 Sin conexión · se guardará al volver',local:'📱 Sin cuenta · solo este dispositivo',err:'⚠️ No se pudo sincronizar, reintentando…',sync:'🔄 Sincronizando…'};
+function setState(s){SY.state=s;const el=document.getElementById('sync');if(el){el.textContent=ST[s]||'';el.dataset.s=s}}
+function schedulePush(){if(SY.mode!=='cloud')return;setState('saving');clearTimeout(SY.timer);SY.timer=setTimeout(push,700)}
+async function push(){
+  if(SY.mode!=='cloud'||!SY.user)return;
+  if(SY.pushing){SY.again=true;return}
+  const dirty=DOCS.filter(n=>metaOf(n).dirty);
+  if(!dirty.length){setState(navigator.onLine?'ok':'off');return}
+  if(!navigator.onLine){setState('off');return}
+  SY.pushing=true;
+  try{
+    for(const n of dirty){
+      const m=metaOf(n),at=new Date(m.t||Date.now()).toISOString();
+      const {error}=await SY.sb.from('mi_dia_docs').upsert({user_id:SY.user.id,name:n,data:LS.get(PFX+n)||{},updated_at:at,device:SY.dev});
+      if(error)throw error;
+      const cur=metaOf(n);if(cur.t===m.t)cur.dirty=false;cur.rt=at;setMeta(n,cur);
+    }
+    setState('ok');
+  }catch(e){setState(navigator.onLine?'err':'off');clearTimeout(SY.retry);SY.retry=setTimeout(push,15000)}
+  finally{SY.pushing=false;if(SY.again){SY.again=false;push()}}
+}
+function applyRemote(r){
+  const n=r&&r.name;if(!DOCS.includes(n))return;
+  const m=metaOf(n),rt=Date.parse(r.updated_at);
+  if(m.rt&&Date.parse(m.rt)>=rt)return;           // ya tenemos esta versión
+  if(m.rt&&m.dirty&&m.t>rt)return;                // lo de este dispositivo es más nuevo: se subirá
+  if(!m.rt&&LS.get(PFX+n)&&!LS.get('midia_prev:'+n))LS.set('midia_prev:'+n,LS.get(PFX+n)); // copia de seguridad antes de la 1ª sincronización
+  LS.set(PFX+n,r.data||{});setMeta(n,{t:rt,dirty:false,rt:r.updated_at});emit(n);
+}
+async function pull(){
+  if(SY.mode!=='cloud'||!SY.user)return;
+  if(!navigator.onLine){setState('off');return}
+  const {data,error}=await SY.sb.from('mi_dia_docs').select('name,data,updated_at,device');
+  if(error){setState('err');return}
+  const have={};(data||[]).forEach(r=>{have[r.name]=1;applyRemote(r)});
+  DOCS.forEach(n=>{if(!have[n]&&LS.get(PFX+n)){const m=metaOf(n);m.dirty=true;m.t=m.t||Date.now();setMeta(n,m)}}); // subir lo que aún no está en la nube
+  await push();
+}
+function subscribe(){
+  if(SY.chan)SY.sb.removeChannel(SY.chan);
+  SY.chan=SY.sb.channel('mi-dia-'+SY.user.id)
+    .on('postgres_changes',{event:'*',schema:'public',table:'mi_dia_docs',filter:'user_id=eq.'+SY.user.id},p=>{const r=p.new;if(r&&r.name&&r.device!==SY.dev)applyRemote(r)})
+    .subscribe(st=>{if(st==='SUBSCRIBED')pull()});
+}
+function wipeLocal(){DOCS.forEach(n=>{LS.del(PFX+n);LS.del('midia_meta:'+n);LS.del('midia_prev:'+n)})}
+async function startCloud(user){
+  if(SY.mode==='cloud'&&SY.user&&SY.user.id===user.id)return;
+  const prev=LS.get('midia_uid');if(prev&&prev!==user.id){wipeLocal();DOCS.forEach(emit)}
+  LS.set('midia_uid',user.id);LS.del('midia_noacct');
+  SY.mode='cloud';SY.user=user;hideAuth();setState('sync');
+  await Promise.race([pull(),new Promise(r=>setTimeout(r,6000))]);
+  if(!SY.started){SY.started=true;bootResolve()}
+  subscribe();
+}
+function startLocal(){SY.mode='local';LS.set('midia_noacct',1);hideAuth();setState('local');if(!SY.started){SY.started=true;bootResolve()}}
+window.addEventListener('online',()=>{if(SY.mode==='cloud')pull()});
+window.addEventListener('offline',()=>{if(SY.mode==='cloud')setState('off')});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.mode==='cloud')pull()});
+setInterval(()=>{if(document.visibilityState==='visible'&&SY.mode==='cloud')pull()},60000);
+
+// ----- pantalla de inicio de sesión -----
+const AE={'Invalid login credentials':'Correo o contraseña incorrectos.','Email not confirmed':'Aún no confirmas tu correo. Busca el mensaje en tu bandeja (y en spam) y toca el enlace.','User already registered':'Ese correo ya tiene cuenta. Inicia sesión.','Password should be at least 6 characters.':'La contraseña debe tener al menos 6 caracteres.','Unable to validate email address: invalid format':'Ese correo no parece válido.'};
+const aerr=e=>{const m=(e&&e.message)||String(e);if(/rate limit|too many|security purposes/i.test(m))return 'Demasiados intentos seguidos. Espera unos minutos y vuelve a intentar.';if(/fetch|network/i.test(m))return 'Sin conexión a internet. Revisa tu conexión.';return AE[m]||m};
+const escA=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function hideAuth(){const el=document.getElementById('auth');if(el){el.hidden=true;el.innerHTML=''}}
+function authUI(v,msg,ok){
+  let el=document.getElementById('auth');if(!el){el=document.createElement('div');el.id='auth';el.setAttribute('role','dialog');el.setAttribute('aria-label','Iniciar sesión');document.body.appendChild(el)}
+  const em=escA(SY.lastEmail||'');let h='<div class="aw"><div class="alogo">🌱</div><h2>Mi día</h2>';
+  const note=msg?'<div class="'+(ok?'aok':'aerr')+'" role="status">'+msg+'</div>':'';
+  const pw=(id,ph,ac)=>'<div class="pw"><input type="password" id="'+id+'" placeholder="'+ph+'" autocomplete="'+ac+'" minlength="6"><button type="button" class="alink" data-auth="eye" data-for="'+id+'" aria-label="Mostrar contraseña">👁️</button></div>';
+  if(v==='login')h+='<p class="asub">Inicia sesión para ver tus tareas en tu <b>teléfono, tablet y computadora</b>, siempre al día.</p>'+note+'<form class="frm" data-form="login"><input type="email" id="ae" placeholder="Tu correo" autocomplete="email" required value="'+em+'">'+pw('ap','Contraseña','current-password')+'<button class="btn p abtn" type="submit">Entrar</button></form><div class="arow"><button class="alink" data-auth="signup">Crear cuenta nueva</button><button class="alink" data-auth="reset">Olvidé mi contraseña</button></div>';
+  else if(v==='signup')h+='<p class="asub">Crea tu cuenta gratis. Usa un correo real: te llegará un mensaje para confirmarlo.</p>'+note+'<form class="frm" data-form="signup"><input type="email" id="ae" placeholder="Tu correo" autocomplete="email" required value="'+em+'">'+pw('ap','Crea una contraseña (mínimo 6)','new-password')+'<button class="btn p abtn" type="submit">Crear cuenta</button></form><div class="arow"><button class="alink" data-auth="login">Ya tengo cuenta</button></div>';
+  else if(v==='reset')h+='<p class="asub">Escribe tu correo y te enviaremos un enlace para crear una contraseña nueva.</p>'+note+'<form class="frm" data-form="reset"><input type="email" id="ae" placeholder="Tu correo" autocomplete="email" required value="'+em+'"><button class="btn p abtn" type="submit">Enviar enlace</button></form><div class="arow"><button class="alink" data-auth="login">← Volver</button></div>';
+  else if(v==='newpass')h+='<p class="asub">Escribe tu contraseña nueva.</p>'+note+'<form class="frm" data-form="newpass">'+pw('ap','Contraseña nueva (mínimo 6)','new-password')+'<button class="btn p abtn" type="submit">Guardar contraseña</button></form>';
+  else if(v==='check')h+='<div class="aok" role="status">📩 Te enviamos un correo a <b>'+em+'</b>.<br><br>Ábrelo y toca el enlace para confirmar tu cuenta (si no lo ves, revisa <b>spam</b>). Después vuelve aquí e inicia sesión.</div><div class="frm" style="margin-top:12px"><button class="btn p abtn" data-auth="login">Ya confirmé, iniciar sesión</button></div>';
+  if(v!=='newpass')h+='<div class="adiv"><span>o</span></div><button class="alink" data-auth="local" style="width:100%">'+(SY.mode==='local'?'← Seguir sin cuenta':'Usar sin cuenta (solo en este dispositivo)')+'</button>';
+  h+='</div>';el.innerHTML=h;el.hidden=false;
+  setTimeout(()=>{const f=el.querySelector('input:not([value]),input[value=""]')||el.querySelector('input');if(f&&v!=='check')f.focus()},60);
+}
+function busy(f,on){const b=f.querySelector('button[type=submit]');if(b){b.disabled=on;b.dataset.t=b.dataset.t||b.textContent;b.textContent=on?'Un momento…':b.dataset.t}}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('#auth [data-auth]');if(!b)return;e.preventDefault();
+  const a=b.dataset.auth,ei=document.getElementById('ae');if(ei)SY.lastEmail=ei.value.trim();
+  if(a==='eye'){const i=document.getElementById(b.dataset.for);if(i)i.type=i.type==='password'?'text':'password';return}
+  if(a==='local'){startLocal();return}
+  authUI(a);
+});
+document.addEventListener('submit',async e=>{
+  const f=e.target.closest('#auth form');if(!f)return;e.preventDefault();
+  if(!SY.sb){authUI(f.dataset.form,'No se pudo cargar el inicio de sesión. Revisa tu conexión.');return}
+  const kind=f.dataset.form,ei=document.getElementById('ae'),pi=document.getElementById('ap');
+  const email=ei?ei.value.trim():'',pass=pi?pi.value:'';SY.lastEmail=email;
+  busy(f,true);
+  try{
+    if(kind==='login'){const {data,error}=await SY.sb.auth.signInWithPassword({email,password:pass});if(error)throw error;await startCloud(data.user)}
+    else if(kind==='signup'){
+      if(pass.length<6)throw {message:'Password should be at least 6 characters.'};
+      const {data,error}=await SY.sb.auth.signUp({email,password:pass,options:{emailRedirectTo:location.href.split('#')[0].split('?')[0],data:{app:'mi_dia'}}});
+      if(error)throw error;
+      if(data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length)throw {message:'User already registered'};
+      if(data.session)await startCloud(data.user);else authUI('check');
+    }
+    else if(kind==='reset'){const {error}=await SY.sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0].split('?')[0]});if(error)throw error;authUI('login','📩 Si ese correo tiene cuenta, te llegará un enlace para crear tu contraseña nueva. Revisa también spam.',true)}
+    else if(kind==='newpass'){const {data,error}=await SY.sb.auth.updateUser({password:pass});if(error)throw error;SY.recovery=false;await startCloud(data.user);setTimeout(()=>{try{toast('Contraseña actualizada ✓')}catch(x){}},500)}
+  }catch(err){busy(f,false);authUI(kind,aerr(err))}
+});
+function acctRow(){
+  if(SY.mode==='cloud'&&SY.user)return '<div class="li"><span>☁️ Cuenta: <b>'+escA(SY.user.email||'')+'</b><br><small style="color:var(--mute)">Se sincroniza con tu teléfono, tablet y computadora</small></span><button class="btn" data-act="acct">Cerrar sesión</button></div>';
+  return '<div class="li"><span>📱 Sin cuenta: tus datos solo están en este dispositivo</span><button class="btn p" data-act="acct">Iniciar sesión</button></div>';
+}
+async function acctAction(){
+  if(SY.mode!=='cloud'){authUI('login');return}
+  if(!SY.armOut){SY.armOut=1;try{toast('Toca otra vez para cerrar sesión')}catch(e){}setTimeout(()=>SY.armOut=0,3000);return}
+  clearTimeout(SY.timer);await Promise.race([push(),new Promise(r=>setTimeout(r,4000))]);
+  if(DOCS.some(n=>metaOf(n).dirty)&&!confirmPending()){return}
+  try{await SY.sb.auth.signOut()}catch(e){}
+  wipeLocal();LS.del('midia_uid');LS.del('midia_f');location.reload();
+}
+function confirmPending(){if(SY.armPend){SY.armPend=0;return true}SY.armPend=1;try{toast('Hay cambios sin subir (sin conexión). Toca otra vez para salir de todos modos')}catch(e){}setTimeout(()=>SY.armPend=0,4000);return false}
+(async()=>{
+  try{
+    if(!window.supabase)throw 0;
+    SY.sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:'midia-auth'}});
+    SY.sb.auth.onAuthStateChange((ev,ses)=>{
+      if(ev==='PASSWORD_RECOVERY'){SY.recovery=true;setTimeout(()=>authUI('newpass'),0)}
+      else if(ev==='SIGNED_IN'&&ses&&!SY.recovery&&SY.mode!=='cloud')setTimeout(()=>startCloud(ses.user),0);
+    });
+    const {data:{session}}=await SY.sb.auth.getSession();
+    if(SY.recovery)return;
+    if(session)await startCloud(session.user);
+    else if(LS.get('midia_noacct'))startLocal();
+    else authUI('login');
+  }catch(e){if(!SY.started)startLocal()}
+})();
+
 function bkExport(){
   const out={app:'mi-dia',v:1,at:new Date().toISOString(),data:{}};
   try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith('midia:'))out.data[k]=JSON.parse(localStorage.getItem(k))}}catch(e){}
@@ -503,6 +659,7 @@ document.addEventListener('click',e=>{
     savePlan();toast('Rutina cargada: ajústala a tu gusto');
   }
   else if(a==='inst'){showInstall()}
+  else if(a==='acct'){acctAction()}
   else if(a==='bkexp'){bkExport()}
   else if(a==='bkimp'){const f=$('#bkf');if(f)f.click()}
   else if(a==='qcap'){qCap()}
@@ -644,7 +801,7 @@ function vLog(){
   h+='</div><p class="muted" style="margin-bottom:0">Cada ✓ es un día con meta cumplida. ¡Llena el calendario!</p></div>';
   h+='<div class="card"><h3>🏅 Insignias ('+nb+'/'+BADGES.length+')</h3><div class="bdg">'+BADGES.map(b=>'<div class="bd '+(g.b[b[0]]?'':'off')+'"><i>'+(g.b[b[0]]?b[1]:'🔒')+'</i><b>'+esc(b[2])+'</b><small>'+esc(b[3])+'</small></div>').join('')+'</div></div>';
   h+='<div class="card"><h3>🎁 Mis recompensas</h3><p class="muted" style="margin-top:-4px">Cosas que te gustan. Al cumplir tu meta diaria, el cofre te da una al azar.</p>'+g.rw.map((r,i)=>'<div class="li"><span>'+esc(r)+'</span><button class="x" data-act="rwdel" data-i="'+i+'" aria-label="Quitar">×</button></div>').join('')+'<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="rwn" maxlength="70" placeholder="Ej.: Pedir mi comida favorita"><button class="btn p" data-act="rwadd">+</button></div></div>';
-  h+='<div class="card"><h3>⚙️ Preferencias</h3><div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst">📲 Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
+  h+='<div class="card"><h3>⚙️ Preferencias</h3>'+acctRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst">📲 Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
   return h;
 }
 
@@ -714,7 +871,7 @@ function showInstall(){
   else if(p==='android')h+='<ol class="isteps"><li>Estás en <b>Chrome</b>: toca los <b>tres puntos ⋮</b> (arriba a la derecha).</li><li>Elige <b>“Instalar app”</b> (o <b>“Agregar a pantalla principal”</b> → <b>Instalar</b>).</li><li>Confirma con <b>Instalar</b>. Mi día aparecerá en tu lista de apps como las demás 🎉</li></ol>';
   else if(p==='samsung')h+='<ol class="isteps"><li>Estás en <b>Samsung Internet</b>: toca el menú <b>☰</b> (abajo a la derecha).</li><li>Toca <b>“Añadir página a”</b> → <b>“Aplicaciones”</b> o <b>“Pantalla de inicio”</b>.</li><li>También puedes tocar el ícono <b>⬇️ / +</b> que aparece en la barra de dirección.</li><li>Confirma con <b>Instalar</b> o <b>Añadir</b>. ¡Listo! 🎉</li></ol>';
   else h+='<p style="color:var(--ink)">Escanea este código con la cámara de tu celular para abrir Mi día allá:</p><div id="qr"></div><ol class="isteps"><li>Ya en el celular, ábrela en <b>Safari</b> (iPhone) o <b>Chrome</b> (Android).</li><li>Usa <b>Compartir → Agregar a inicio</b> (iPhone) o <b>⋮ → Agregar a pantalla principal</b> (Android).</li></ol>';
-  h+='<div class="lnk" id="lnk">'+APP_URL+'</div><div class="fbtns" style="margin-top:0"><button class="btn" data-act="icopy">📋 Copiar enlace</button><button class="btn p" data-act="iclose">Entendido</button></div><p style="font-size:12px;margin:0">Tus datos se guardan en este dispositivo. Haz un respaldo de vez en cuando en <b>Logros → Preferencias</b>.</p></div>';
+  h+='<div class="lnk" id="lnk">'+APP_URL+'</div><div class="fbtns" style="margin-top:0"><button class="btn" data-act="icopy">📋 Copiar enlace</button><button class="btn p" data-act="iclose">Entendido</button></div><p style="font-size:12px;margin:0">Inicia sesión con tu misma cuenta en cada dispositivo para ver todo sincronizado.</p></div>';
   m.innerHTML=h;m.hidden=false;
   if(p==='pc'){const draw=()=>{try{new QRCode($('#qr'),{text:APP_URL,width:170,height:170,correctLevel:QRCode.CorrectLevel.M})}catch(e){}};
     if(window.QRCode)draw();else{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';sc.onload=draw;sc.onerror=()=>{const q=$('#qr');if(q)q.innerHTML='<p class="muted">Copia el enlace y ábrelo en tu celular.</p>'};document.head.appendChild(sc)}}
