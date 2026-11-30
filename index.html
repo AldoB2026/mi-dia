@@ -269,6 +269,11 @@ async function push(){
   SY.pushing=true;
   try{
     for(const n of dirty){
+      if(!metaOf(n).rt){ // primera sincronización de este dispositivo: si la nube ya tiene datos, no los pisamos
+        const {data:ex,error:e1}=await SY.sb.from('mi_dia_docs').select('name,data,updated_at,device').eq('name',n).maybeSingle();
+        if(e1)throw e1;
+        if(ex){applyRemote(ex);continue}
+      }
       const m=metaOf(n),at=new Date(m.t||Date.now()).toISOString();
       const {error}=await SY.sb.from('mi_dia_docs').upsert({user_id:SY.user.id,name:n,data:LS.get(PFX+n)||{},updated_at:at,device:SY.dev});
       if(error)throw error;
@@ -366,6 +371,12 @@ document.addEventListener('submit',async e=>{
 function acctRow(){
   if(SY.mode==='cloud'&&SY.user)return '<div class="li"><span>☁️ Cuenta: <b>'+escA(SY.user.email||'')+'</b><br><small style="color:var(--mute)">Se sincroniza con tu teléfono, tablet y computadora</small></span><button class="btn" data-act="acct">Cerrar sesión</button></div>';
   return '<div class="li"><span>📱 Sin cuenta: tus datos solo están en este dispositivo</span><button class="btn p" data-act="acct">Iniciar sesión</button></div>';
+}
+function prevRow(){return DOCS.some(n=>LS.get('midia_prev:'+n))?'<div class="li"><span>🗂️ Recuperar lo que tenía este dispositivo antes de sincronizar<br><small style="color:var(--mute)">Reemplaza lo de la nube con la copia de este dispositivo</small></span><button class="btn" data-act="restprev">Recuperar</button></div>':''}
+function restorePrev(){
+  if(!SY.armPrev){SY.armPrev=1;try{toast('Toca otra vez para recuperar la copia de este dispositivo')}catch(e){}setTimeout(()=>SY.armPrev=0,3500);return}
+  DOCS.forEach(n=>{const v=LS.get('midia_prev:'+n);if(v){LS.set(PFX+n,v);const m=metaOf(n);m.t=Date.now();m.dirty=true;setMeta(n,m);LS.del('midia_prev:'+n);emit(n)}});
+  schedulePush();try{toast('Copia recuperada ✓ Subiéndola a tu cuenta…')}catch(e){}
 }
 async function acctAction(){
   if(SY.mode!=='cloud'){authUI('login');return}
@@ -667,6 +678,7 @@ document.addEventListener('click',e=>{
   else if(a==='inst'){showInstall()}
   else if(a==='sesv'){const g=sesGroups(S.hoy).find(x=>x.k===b.dataset.g);if(g)showSes(g.list,g.title)}
   else if(a==='acct'){acctAction()}
+  else if(a==='restprev'){restorePrev()}
   else if(a==='bkexp'){bkExport()}
   else if(a==='bkimp'){const f=$('#bkf');if(f)f.click()}
   else if(a==='qcap'){qCap()}
@@ -809,7 +821,7 @@ function vLog(){
   h+='</div><p class="muted" style="margin-bottom:0">Cada ✓ es un día con meta cumplida. ¡Llena el calendario!</p></div>';
   h+='<div class="card"><h3>🏅 Insignias ('+nb+'/'+BADGES.length+')</h3><div class="bdg">'+BADGES.map(b=>'<div class="bd '+(g.b[b[0]]?'':'off')+'"><i>'+(g.b[b[0]]?b[1]:'🔒')+'</i><b>'+esc(b[2])+'</b><small>'+esc(b[3])+'</small></div>').join('')+'</div></div>';
   h+='<div class="card"><h3>🎁 Mis recompensas</h3><p class="muted" style="margin-top:-4px">Cosas que te gustan. Al cumplir tu meta diaria, el cofre te da una al azar.</p>'+g.rw.map((r,i)=>'<div class="li"><span>'+esc(r)+'</span><button class="x" data-act="rwdel" data-i="'+i+'" aria-label="Quitar">×</button></div>').join('')+'<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="rwn" maxlength="70" placeholder="Ej.: Pedir mi comida favorita"><button class="btn p" data-act="rwadd">+</button></div></div>';
-  h+='<div class="card"><h3>⚙️ Preferencias</h3>'+acctRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst">📲 Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
+  h+='<div class="card"><h3>⚙️ Preferencias</h3>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst">📲 Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
   return h;
 }
 
