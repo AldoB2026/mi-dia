@@ -190,7 +190,9 @@ details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px}
 .party{font-size:72px;margin:40px 0 6px;animation:pop .6s ease}
 @keyframes pop{0%{transform:scale(.3)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.party{animation:none}}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:5}
+.undo{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--mute)}
+.toast button{margin-left:12px;background:none;border:0;color:#FBBF24;font-weight:700;font-size:14px;padding:0}
+.toast{z-index:40!important;display:flex;align-items:center;white-space:nowrap;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:5}
 </style>
 </head>
 <body>
@@ -278,6 +280,7 @@ const S={tab:'hoy',hoy:ymd(new Date()),wk:monday(new Date()),day:ymd(new Date())
   nb:{c:0,days:[0,1,2,3,4]},nh:{days:[0,1,2,3,4,5,6],k:'d'}};
 
 const pct=l=>l.length?Math.round(100*l.filter(x=>x.done).length/l.length):0;
+function toastU(m,fn){const t=$('#toast');t.innerHTML='';const s=document.createElement('span');s.textContent=m;const b=document.createElement('button');b.textContent='↩ Deshacer';b.onclick=()=>{t.hidden=true;fn()};t.append(s,b);t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,6000)}
 function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
 
 // ===== hábitos / tareas recurrentes =====
@@ -330,6 +333,14 @@ function vHoy(){
   const fm=(S.plan.fmin||{})[D]||0,wn=(S.plan.wins||{})[D]||0,rest=cur?toMin(cur.b)-toMin(hm):0;
   h+='<div class="card sum"><div class="ring sm" style="--p:'+p+'"><span>'+p+'%</span></div><div><strong>'+(cur?'Ahora: '+esc(cur.t):isToday&&next?'Siguiente: '+esc(next.t)+' a las '+next.a:hechos+' de '+items+' hechos')+'</strong><p>'+(cur?'Quedan <b>'+durTxt(rest)+'</b> de este bloque'+(next?' · luego '+esc(next.t):''):T.length?T.length+' pendiente'+(T.length>1?'s':'')+' para hoy':'Día organizado')+'</p><p>⏱ '+durTxt(fm)+' de enfoque · 🏆 '+wn+' logro'+(wn===1?'':'s')+'</p>'+(isToday?'':'<button class="ib" data-act="dhoy" style="margin-top:6px">Ir a hoy</button>')+'</div></div>';
   if(isToday)h+='<button class="go" data-act="now">⚡ ¿Qué hago ahora?</button>';
+  {const dB=B.filter(b=>bd.includes(b.id)),dP=[0,1,2].filter(i=>tops.t[i]&&(tops.ok||[]).includes(i)),dH=H.filter(x=>x.done),dT=S.plan.todo.filter(t=>t.done&&t.fin&&ymd(new Date(t.fin))===D);
+   const n=dB.length+dP.length+dH.length+dT.length;
+   const rw=(ic,t,tp,at)=>'<div class="li"><span>'+ic+' '+esc(t)+' <em>'+tp+'</em></span><button class="undo" '+at+' aria-label="Deshacer '+esc(t)+'">↩ Deshacer</button></div>';
+   h+='<div class="card" id="hecho"><h3>✅ Lo que ya hice '+(isToday?'hoy':'este día')+' ('+n+')</h3>';
+   if(n){h+=dP.map(i=>rw('🎯',tops.t[i],'prioridad','data-act="topok" data-i="'+i+'"')).join('')+dB.map(b=>rw('🕒',b.t,'bloque '+b.a,'data-act="bok" data-id="'+b.id+'"')).join('')+dH.map(x=>rw('🔁',x.t.t,x.kind==='w'?'hábito semanal':'hábito','data-act="toggle" data-key="'+x.key+'" data-id="'+esc(x.t.id)+'"')).join('')+dT.map(t=>{const d=new Date(t.fin);return rw('📌',t.t,'pendiente · '+pad(d.getHours())+':'+pad(d.getMinutes()),'data-act="tok" data-id="'+t.id+'"')}).join('');
+     h+='<p class="muted" style="margin-bottom:0">¿Marcaste algo por error? Toca <b>↩ Deshacer</b> y vuelve a tu lista.</p>'}
+   else h+='<p class="muted" style="margin:0">Aún nada. ¡La primera es la más difícil! 💪</p>';
+   h+='</div>'}
   // prioridades
   h+='<div class="card"><h3>🎯 Mis 3 prioridades</h3>';
   for(let i=0;i<3;i++){const on=(tops.ok||[]).includes(i)&&tops.t[i];h+='<div class="top '+(on?'on':'')+'"><b>'+(i+1)+'</b><input type="text" maxlength="90" data-top="'+i+'" placeholder="'+['Lo más importante de hoy','Segunda prioridad','Tercera prioridad'][i]+'" value="'+esc(tops.t[i]||'')+'">'+(tops.t[i]&&!on?'<button class="play" data-act="focus" data-k="p" data-id="'+i+'" aria-label="Empezar con temporizador">▶</button>':'')+'<span class="box" data-act="topok" data-i="'+i+'" role="checkbox" aria-checked="'+(on?'true':'false')+'" tabindex="0"></span></div>'}
@@ -464,7 +475,7 @@ document.addEventListener('click',e=>{
   else if(a==='toggle'){const k=b.dataset.key,arr=S.me.done[k]||(S.me.done[k]=[]),i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);saveMe();award(i<0?10:-10,{done:true})}
   else if(a==='bok'){const arr=S.plan.bdone[S.hoy]||(S.plan.bdone[S.hoy]=[]),i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);savePlan();award(i<0?10:-10,{done:true})}
   else if(a==='topok'){const r=dayRec(S.hoy),i=+b.dataset.i;if(!r.t[i]){toast('Escribe primero la prioridad');return}r.ok=r.ok||[];const j=r.ok.indexOf(i);j<0?r.ok.push(i):r.ok.splice(j,1);savePlan();award(j<0?20:-20,{done:true})}
-  else if(a==='tok'){const t=S.plan.todo.find(x=>x.id===id);if(t){t.done=!t.done;t.fin=t.done?Date.now():0;savePlan();const v=t.p==='a'?25:15;award(t.done?v:-v,{done:true})}}
+  else if(a==='tok'){const t=S.plan.todo.find(x=>x.id===id);if(t){t.done=!t.done;t.fin=t.done?Date.now():0;savePlan();const v=t.p==='a'?25:15;award(t.done?v:-v,{done:true});if(t.done)toastU('Pendiente completado ✓',()=>{t.done=false;t.fin=0;savePlan();award(-v,{done:true});toast('Listo, volvió a tus pendientes')})}}
   else if(a==='tdel'){if(armDel(id)){S.plan.todo=S.plan.todo.filter(x=>x.id!==id);savePlan()}}
   else if(a==='qadd'){const v=$('#qt').value.trim();if(!v){toast('Escribe el pendiente');return}addTodo(v,'m',0,S.hoy)}
   else if(a==='padd'){const v=$('#pt').value.trim();if(!v){toast('Escribe el pendiente');return}addTodo(v,$('#pp').value,+$('#pc').value,$('#pd').value);toast('Pendiente agregado')}
@@ -755,7 +766,7 @@ function doneF(){
   if(f.k==='h'||f.k==='b'){const st=S.plan.steps[skey(f)];if(st)st.forEach(s=>s.ok=false)}
   S.plan.wins=S.plan.wins||{};S.plan.wins[tdy()]=(S.plan.wins[tdy()]||0)+1;
   f.run=false;f.phase='win';f.done=true;f.msg=pick(BRAVO);savePlan();persistF();rF();
-  award(({h:10,b:10,p:20}[f.k]||(S.plan.todo.find(x=>x.id===f.id)||{}).p==='a'&&25||15)+5,{done:true});
+  f.pts=({h:10,b:10,p:20}[f.k]||(S.plan.todo.find(x=>x.id===f.id)||{}).p==='a'&&25||15)+5;award(f.pts,{done:true});
 }
 function exitF(){if(commitMin())savePlan();S.f=null;persistF();rF();render()}
 function whatNow(){
@@ -781,7 +792,7 @@ function rF(){
   let h='<div class="fw">';
   if(f.phase==='win'){
     h+='<div class="party">🎉</div><div class="ft">'+esc(f.msg)+'</div><p class="muted">'+esc(f.title)+'</p><p>⏱ '+durTxt(fm)+' de enfoque hoy · 🏆 '+wn+' logro'+(wn===1?'':'s')+' hoy</p>';
-    h+='<div class="fbtns"><button class="btn p" data-act="fnext">⚡ Siguiente tarea</button><button class="btn" data-act="fbreak">☕ Descanso 5 min</button><button class="btn" data-act="fexit">Cerrar</button></div></div>';
+    h+='<div class="fbtns"><button class="btn p" data-act="fnext">⚡ Siguiente tarea</button><button class="btn" data-act="fbreak">☕ Descanso 5 min</button><button class="btn" data-act="fexit">Cerrar</button></div><button class="btn" data-act="fundo" style="border:0;background:none;color:var(--mute)">↩ Aún no lo terminaba (deshacer)</button></div>';
     el.innerHTML=h;paint();return;
   }
   const L=leftNow(f),brk=f.phase==='break'||f.phase==='bend';
@@ -832,6 +843,14 @@ document.addEventListener('click',e=>{
   else if(a==='fbreak')breakF();
   else if(a==='fback'){if(f.done){exitF();return}f.run=false;f.phase='work';f.dur=f.left=600;f.msg=pick(ANIMO);persistF();rF()}
   else if(a==='fexit')exitF();
+  else if(a==='fundo'){
+    if(f.k==='h'){const arr=S.me.done[f.key||f.date]||[];const i=arr.indexOf(f.id);if(i>=0)arr.splice(i,1);saveMe()}
+    else if(f.k==='b'){const arr=S.plan.bdone[f.date]||[];const i=arr.indexOf(f.id);if(i>=0)arr.splice(i,1)}
+    else if(f.k==='t'){const t=S.plan.todo.find(x=>x.id===f.id);if(t){t.done=false;t.fin=0}}
+    else if(f.k==='p'){const r=dayRec(f.date);r.ok=(r.ok||[]).filter(x=>x!==+f.id)}
+    if(S.plan.wins&&S.plan.wins[tdy()])S.plan.wins[tdy()]--;
+    savePlan();if(f.pts)award(-f.pts,{done:true});
+    f.done=false;f.phase='work';f.run=false;f.dur=f.left=600;f.msg='Sin problema: sigue cuando estés listo 💜';persistF();rF();toast('Deshecho. La tarea sigue pendiente')}
   else if(a==='fnext'){if(commitMin())savePlan();whatNow()}
   else if(a==='fstep'){const st=S.plan.steps[skey(f)];const s=st&&st[+b.dataset.i];if(s){s.ok=!s.ok;savePlan();award(s.ok?2:-2,{step:true});rF()}}
   else if(a==='fsdel'){const st=S.plan.steps[skey(f)];if(st){st.splice(+b.dataset.i,1);savePlan();rF()}}
