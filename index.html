@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi día</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#5B3FD1">
 <meta name="mobile-web-app-capable" content="yes">
@@ -229,6 +231,30 @@ details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px}
 .ckm{color:#8f88b8;font-size:13px;text-align:center;margin:12px 0 0}
 @media (orientation:landscape) and (min-width:700px){.ckw{grid-template-columns:1.15fr 1fr;align-items:center;min-height:calc(100vh - 40px)}.ckt{font-size:clamp(90px,13vw,210px);margin-top:0}}
 .hbtns{display:flex;gap:6px;flex:none}
+/* reloj cálido */
+#clock{background:#1a0f0a;color:#FFF1DE;font-family:"Nunito",ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif}
+#clock::before{content:"";position:fixed;inset:-20%;z-index:-1;pointer-events:none;background:radial-gradient(60% 45% at 30% 18%,var(--g1),transparent 70%),radial-gradient(55% 50% at 80% 90%,var(--g2),transparent 70%),linear-gradient(160deg,var(--b1),var(--b2));animation:ckbreath 14s ease-in-out infinite alternate}
+#clock.man{--g1:rgba(255,170,110,.55);--g2:rgba(255,120,90,.30);--b1:#3a1c14;--b2:#1d0f0b}
+#clock.tar{--g1:rgba(255,196,92,.50);--g2:rgba(236,120,60,.32);--b1:#3b2412;--b2:#1c110a}
+#clock.noc{--g1:rgba(214,110,60,.30);--g2:rgba(140,60,90,.25);--b1:#1e100d;--b2:#0f0807}
+@keyframes ckbreath{from{transform:scale(1) translateY(0)}to{transform:scale(1.08) translateY(-2%)}}
+#clock .ckhi{text-align:center;color:#F7D3AE;font-size:18px;font-weight:600;margin-top:14px}
+#clock .ckt{font-weight:300;color:#FFF1DE;text-shadow:0 0 40px rgba(255,170,100,.35);letter-spacing:-.02em}
+#clock .ckt span{color:#E0A979}
+#clock .ckd{color:#E9C7A3}
+#clock .ckfr{text-align:center;color:#F3B98A;font-size:15px;font-style:italic;margin-top:10px}
+#clock .ckc,#clock .cki,#clock .ckf{background:rgba(255,214,170,.08);border:1px solid rgba(255,200,150,.16);border-radius:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+#clock .ckc{border-left:5px solid #F59E0B}
+#clock .ckc small,#clock .cki small,#clock .ckf small,#clock .ckg,#clock .ckm,#clock .ckr h3{color:#E2BB95}
+#clock .cki small.late{color:#FF9B6B}
+#clock .cki .go2{color:#FBBF77}
+#clock .prog{background:rgba(255,220,190,.15)}#clock .prog i{background:linear-gradient(90deg,#FBBF24,#FB7A45)}
+#clock .ckg .gm{background:conic-gradient(#FBBF24 calc(var(--p)*1%),rgba(255,220,190,.15) 0)}#clock .ckg .gm span{background:#24140d;color:#FFF1DE}
+#clock .btn{background:rgba(255,214,170,.10);border-color:rgba(255,200,150,.22);color:#FFF1DE;border-radius:16px}
+#clock .btn.p{background:linear-gradient(135deg,#F59E0B,#EA580C);border-color:transparent;color:#fff;box-shadow:0 6px 20px rgba(234,88,12,.35)}
+#clock.noc .ckw{filter:brightness(.88)}
+@media (prefers-reduced-motion:reduce){#clock::before{animation:none}}
+
 .toast{z-index:40!important;display:flex;align-items:center;white-space:nowrap;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:5}
 </style>
 </head>
@@ -954,6 +980,7 @@ function tickClock(){
   const s=$('#ck-s');if(s)s.textContent=pad(n.getSeconds());
   const ft=$('#ck-f');if(ft&&S.f)ft.textContent=mmss(leftNow(S.f));
 }
+const CKF=['Un paso a la vez 💛','Lo estás haciendo bien','Respira. Tienes tiempo para lo importante','Hecho es mejor que perfecto','Empieza pequeño, sigue constante','Hoy cuenta, aunque sea un poquito','Sé amable contigo 🌿','Tu ritmo también es válido'];
 const ckShift=()=>Math.round(Math.random()*16-8);
 function rClock(){
   const el=$('#clock');if(!S.ck||!el)return;
@@ -965,8 +992,11 @@ function rClock(){
   inst(S.me,monday(n)).filter(x=>!x.done&&x.kind==='d'&&x.date===D).forEach(x=>L.push({ic:'🔁',t:x.t.t,w:'Hábito',k:'h',id:x.t.id,key:x.key}));
   const g=G(),td=g.days[D]||0,gp=Math.min(100,Math.round(100*td/g.goal)),max=up.length?4:6;
   const item=(ic,t,w,k,id,key,late)=>'<button class="cki" data-act="focus" data-k="'+k+'" data-id="'+esc(id)+'"'+(key?' data-key="'+esc(key)+'"':'')+'><span class="ic">'+ic+'</span><span class="tx">'+esc(t)+'<small'+(late?' class="late"':'')+'>'+w+'</small></span><span class="go2" aria-hidden="true">▶</span></button>';
+  const hr=n.getHours(),tm=hr>=5&&hr<12?'man':hr>=12&&hr<19?'tar':'noc';el.className=tm;
+  const hola=tm==='man'?'Buenos días ☀️':tm==='tar'?'Buenas tardes 🌤️':'Buenas noches 🌙';
+  if(S.ckfh!==hr){S.ckfh=hr;S.ckfr=pick(CKF)}
   let h='<div class="ckw" style="transform:translate('+ckShift()+'px,'+ckShift()+'px)"><div class="ckl">';
-  h+='<div class="ckt">'+pad(n.getHours())+':'+pad(n.getMinutes())+'<span id="ck-s">'+pad(n.getSeconds())+'</span></div><div class="ckd">'+fecha(D)+'</div>';
+  h+='<div class="ckhi">'+hola+'</div><div class="ckt">'+pad(n.getHours())+':'+pad(n.getMinutes())+'<span id="ck-s">'+pad(n.getSeconds())+'</span></div><div class="ckd">'+fecha(D)+'</div><div class="ckfr">'+S.ckfr+'</div>';
   if(S.f&&S.f.phase!=='win')h+='<button class="ckf" data-act="ckfocus">⏱ <b id="ck-f">'+mmss(leftNow(S.f))+'</b> · '+esc(S.f.title)+'<small>'+(S.f.run?'Cronómetro corriendo':'Cronómetro en pausa')+' · toca para volver</small></button>';
   else if(cur){const pp=Math.round(100*(toMin(hm)-toMin(cur.a))/Math.max(1,toMin(cur.b)-toMin(cur.a)));h+='<div class="ckc" style="--cc:var(--c'+(cur.c||0)+')"><small>AHORA · hasta las '+cur.b+'</small><b>'+esc(cur.t)+'</b><span class="prog"><i style="width:'+pp+'%"></i></span><small>Quedan '+durTxt(toMin(cur.b)-toMin(hm))+(bd.includes(cur.id)?' · ✓ hecho':'')+'</small></div>'}
   h+='<div class="ckg"><span class="gm" style="--p:'+gp+'"><span>'+(gp>=100?'✓':gp+'%')+'</span></span>'+td+' / '+g.goal+' XP hoy · 🔥 '+goalStreak()+'</div></div>';
