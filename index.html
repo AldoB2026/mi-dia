@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Mi día</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#5B3FD1">
+<meta name="theme-color" content="#1c110b">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mi día">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <style>
@@ -256,6 +256,50 @@ details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){#clock::before{animation:none}}
 
 .toast{z-index:40!important;display:flex;align-items:center;white-space:nowrap;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:5}
+/* ===== Tema cálido (rediseño) ===== */
+html:root:root:root{--bg:#1c110b;--card:#2a1a12;--ink:#FFF1DE;--mute:#D6B593;--line:#3f2b1f;--pri:#F59E0B;--soft:#3a2513;--bad:#FF8A5B;--badsoft:#3d1f14;--onpri:#2a1405;
+--c0:#F59E0B;--c1:#7DD3C0;--c2:#F4A261;--c3:#F472B6;--c4:#93C5FD;--c5:#C4A484;color-scheme:dark}
+body{font-family:"Nunito",ui-rounded,"SF Pro Rounded",-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg)}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70% 40% at 15% 0%,rgba(255,160,95,.22),transparent 70%),radial-gradient(60% 45% at 100% 100%,rgba(234,88,12,.16),transparent 70%),linear-gradient(170deg,#2b170f,#150c08)}
+h1{font-weight:800;letter-spacing:-.01em}
+h3{font-weight:800}
+.sub{color:var(--mute)}
+.card{background:rgba(52,32,21,.72);border-color:rgba(255,200,150,.12);border-radius:20px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.stick{background:rgba(28,17,11,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.tab,.ib,.btn,.row,.blk,.d,.st,.idea,.stp,.bd,.inst,.chips button,.play,.undo{border-color:rgba(255,200,150,.14)}
+.tab,.ib,.btn,.row,.blk,.d,.st,.idea,.stp,.bd,.chips button,.undo,.hdr{background:rgba(58,36,24,.75)}
+.tab{border-radius:14px}
+.tab.on,.btn.p,.go,.fab{background:linear-gradient(135deg,#F59E0B,#EA580C);border-color:transparent;color:#fff;box-shadow:0 6px 18px rgba(234,88,12,.28)}
+.go{border-radius:18px}
+.fab{box-shadow:0 8px 22px rgba(234,88,12,.45)}
+.play{background:rgba(245,158,11,.16);color:#FBBF77}
+.inst{background:rgba(245,158,11,.14);border-color:rgba(245,158,11,.5);color:#FBBF77}
+.row.on,.d.sel{background:rgba(245,158,11,.14)}
+.d.sel{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
+.hdr{border-color:rgba(255,200,150,.14)}
+.xpb{background:rgba(255,220,190,.12)}.xpb i{background:linear-gradient(90deg,#FBBF24,#FB7A45)}
+.prog{background:rgba(255,220,190,.14)}
+.hi{background:linear-gradient(135deg,rgba(245,158,11,.20),rgba(52,32,21,.7));border-color:rgba(255,200,150,.16)}
+.hi.warn{background:linear-gradient(135deg,rgba(255,138,91,.22),rgba(52,32,21,.7));border-color:rgba(255,138,91,.5)}
+.cheer,.aok{background:rgba(245,158,11,.14)}
+textarea,input[type=text],input[type=email],input[type=password],input[type=time],input[type=date],select{background:rgba(20,12,8,.7);border-color:rgba(255,200,150,.16);border-radius:12px}
+textarea:focus,input:focus,select:focus{outline:2px solid rgba(245,158,11,.6);outline-offset:1px}
+#focus,#auth{background:radial-gradient(70% 40% at 20% 0%,rgba(255,160,95,.22),transparent 70%),linear-gradient(170deg,#2b170f,#150c08)}
+#modal{background:rgba(15,8,4,.62)}
+#modal .mc{background:#2d1c13;border:1px solid rgba(255,200,150,.14)}
+.toast{background:#FFF1DE;color:#2a1405;font-weight:600}
+.toast button{color:#C2410C!important}
+.big{background:conic-gradient(#F59E0B calc(var(--p)*1%),rgba(255,220,190,.12) 0)}
+.ring{background:conic-gradient(var(--pri) calc(var(--p)*1%),rgba(255,220,190,.12) 0)}
+.ring span,.big span{background:#24160f}
+.hdr .gm{background:conic-gradient(#7DD3C0 calc(var(--p)*1%),rgba(255,220,190,.12) 0)}
+.hdr .gm span{background:#2a1a12}
+.pr.m{background:rgba(245,158,11,.16);color:#FBBF77}
+.ok h3{color:#FBBF77}
+/* reloj más grande y con letra más gruesa */
+#clock .ckt{font-size:clamp(96px,27vw,260px);font-weight:700;letter-spacing:-.035em}
+#clock .ckt span{font-weight:700}
+@media (orientation:landscape) and (min-width:700px){#clock .ckt{font-size:clamp(120px,17vw,280px)}}
 </style>
 </head>
 <body>
@@ -819,7 +863,7 @@ function fanfare(){
 function confetti(big){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   const c=$('#cf'),x=c.getContext('2d'),W=c.width=innerWidth,H=c.height=innerHeight;
-  const cols=['#5B3FD1','#A996FF','#2DD4BF','#FBBF24','#F472B6','#60A5FA','#FB923C'];
+  const cols=['#F59E0B','#FBBF24','#FB7A45','#FFF1DE','#F472B6','#7DD3C0','#EA580C'];
   const P=[];const N=big?180:45;
   for(let i=0;i<N;i++)P.push({x:big?Math.random()*W:W/2+(Math.random()-.5)*60,y:big?-20-Math.random()*H*.3:H*.42,vx:(Math.random()-.5)*(big?4:9),vy:big?2+Math.random()*3:-4-Math.random()*7,s:5+Math.random()*6,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:cols[i%cols.length]});
   const t0=performance.now(),dur=big?2600:1500;cancelAnimationFrame(S.cfR);
