@@ -194,7 +194,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){.party{animation:none}}
 .undo{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 11px;font-size:13px;font-weight:600;color:var(--mute)}
 .toast button{margin-left:12px;background:none;border:0;color:#FBBF24;font-weight:700;font-size:14px;padding:0}
-.sync{font-size:12px;color:var(--mute);margin:-8px 0 10px;min-height:16px}
+.sync{font-size:12px;color:var(--mute);margin:4px 0 8px;min-height:16px}
 .sync[data-s="err"],.sync[data-s="off"]{color:var(--bad)}
 #auth{position:fixed;inset:0;z-index:50;background:var(--bg);overflow:auto;padding:calc(20px + env(safe-area-inset-top,0px)) 18px calc(30px + env(safe-area-inset-bottom,0px))}
 #auth .aw{max-width:400px;margin:0 auto}
@@ -300,11 +300,17 @@ textarea:focus,input:focus,select:focus{outline:2px solid rgba(245,158,11,.6);ou
 #clock .ckt{font-size:clamp(96px,27vw,260px);font-weight:700;letter-spacing:-.035em}
 #clock .ckt span{font-weight:700}
 @media (orientation:landscape) and (min-width:700px){#clock .ckt{font-size:clamp(120px,17vw,280px)}}
+.brand{display:flex;align-items:center;gap:10px}
+.hlogo svg{width:40px;height:40px;display:block;filter:drop-shadow(0 4px 12px rgba(234,88,12,.4))}
+#auth .alogo{font-size:0;display:flex;justify-content:center;margin-top:30px}
+#auth .alogo svg{width:116px;height:116px;filter:drop-shadow(0 12px 32px rgba(234,88,12,.5))}
+#auth h2{font-size:30px;font-weight:800;margin-top:14px}
+.atag{text-align:center;color:#F3B98A;font-style:italic;margin:-2px 0 18px;font-size:16px}
 </style>
 </head>
 <body>
 <main>
-  <div class="hrow"><h1>Mi día</h1><span class="hbtns"><button class="inst" data-act="clock" aria-label="Modo reloj: pantalla encendida" title="Modo reloj">🕰️ Reloj</button><button class="inst" id="instb" data-act="inst">📲 Instalar</button></span></div>
+  <div class="hrow"><h1 class="brand"><span class="hlogo" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="mdbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FCC24A"/><stop offset=".55" stop-color="#F59E0B"/><stop offset="1" stop-color="#E4540A"/></linearGradient><radialGradient id="mdgl" cx=".5" cy=".58" r=".5"><stop offset="0" stop-color="#FFF1DE" stop-opacity=".6"/><stop offset="1" stop-color="#FFF1DE" stop-opacity="0"/></radialGradient><linearGradient id="mdhz" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8400D"/><stop offset="1" stop-color="#8A2E0A"/></linearGradient><clipPath id="mdcl"><rect width="512" height="512" rx="116"/></clipPath></defs><g clip-path="url(#mdcl)"><rect width="512" height="512" fill="url(#mdbg)"/><circle cx="256" cy="290" r="230" fill="url(#mdgl)"/><g stroke="#FFF1DE" stroke-width="22" stroke-linecap="round" opacity=".9"><line x1="256" y1="86" x2="256" y2="122"/><line x1="128" y1="138" x2="150" y2="164"/><line x1="384" y1="138" x2="362" y2="164"/><line x1="72" y1="262" x2="106" y2="268"/><line x1="440" y1="262" x2="406" y2="268"/></g><circle cx="256" cy="298" r="124" fill="#FFF1DE"/><path d="M200 300 L242 340 L316 258" fill="none" stroke="#C2410C" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 402 C 90 380 170 392 256 400 C 350 409 430 386 512 392 L512 512 L0 512 Z" fill="url(#mdhz)"/><path d="M0 402 C 90 380 170 392 256 400 C 350 409 430 386 512 392" fill="none" stroke="#FFD9A8" stroke-opacity=".35" stroke-width="6"/></g></svg></span>Mi día</h1><span class="hbtns"><button class="inst" data-act="clock" aria-label="Modo reloj: pantalla encendida" title="Modo reloj">🕰️ Reloj</button><button class="inst" id="instb" data-act="inst">📲 Instalar</button></span></div>
   <div id="sync" class="sync"></div>
   <p class="sub">Tu organizador personal: agenda, prioridades, pendientes y hábitos. Toca ▶ en cualquier tarea para enfocarte con temporizador.</p>
   <div class="stick">
@@ -420,7 +426,7 @@ const escA=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;
 function hideAuth(){const el=document.getElementById('auth');if(el){el.hidden=true;el.innerHTML=''}}
 function authUI(v,msg,ok){
   let el=document.getElementById('auth');if(!el){el=document.createElement('div');el.id='auth';el.setAttribute('role','dialog');el.setAttribute('aria-label','Iniciar sesión');document.body.appendChild(el)}
-  const em=escA(SY.lastEmail||'');let h='<div class="aw"><div class="alogo">🌱</div><h2>Mi día</h2>';
+  const em=escA(SY.lastEmail||'');let h='<div class="aw"><div class="alogo" aria-hidden="true">'+((document.querySelector('.hlogo')||{}).innerHTML||'')+'</div><h2>Mi día</h2><p class="atag">Tu día, a tu ritmo ☀️</p>';
   const note=msg?'<div class="'+(ok?'aok':'aerr')+'" role="status">'+msg+'</div>':'';
   const pw=(id,ph,ac)=>'<div class="pw"><input type="password" id="'+id+'" placeholder="'+ph+'" autocomplete="'+ac+'" minlength="6"><button type="button" class="alink" data-auth="eye" data-for="'+id+'" aria-label="Mostrar contraseña">👁️</button></div>';
   if(v==='login')h+='<p class="asub">Inicia sesión para ver tus tareas en tu <b>teléfono, tablet y computadora</b>, siempre al día.</p>'+note+'<form class="frm" data-form="login"><input type="email" id="ae" placeholder="Tu correo" autocomplete="email" required value="'+em+'">'+pw('ap','Contraseña','current-password')+'<button class="btn p abtn" type="submit">Entrar</button></form><div class="arow"><button class="alink" data-auth="signup">Crear cuenta nueva</button><button class="alink" data-auth="reset">Olvidé mi contraseña</button></div>';
