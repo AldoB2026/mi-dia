@@ -372,7 +372,23 @@ const SyncDB={collection(){return {doc(name){return {
 let bootResolve;const bootP=new Promise(r=>bootResolve=r);
 window.claude={use:async n=>{await bootP;return n==='db'?SyncDB:n==='user'?{id:async()=>'yo',profiles:async()=>({})}:null}};
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
-if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+// ----- actualización automática -----
+if('serviceWorker' in navigator){
+  const hadCtrl=!!navigator.serviceWorker.controller;let upd=false;
+  const busy=()=>{const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return true;try{if(S.f&&S.f.run)return true}catch(e){}const m=document.getElementById('modal');return !!(m&&!m.hidden)};
+  const apply=()=>{if(!upd)return;if(busy()&&document.visibilityState==='visible')return;upd=false;location.reload()};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!hadCtrl)return;upd=true;try{localStorage.setItem('midia_upd','1')}catch(e){}apply()});
+  document.addEventListener('visibilitychange',()=>{if(upd&&document.visibilityState==='hidden')apply()});
+  document.addEventListener('focusout',()=>setTimeout(apply,400));
+  document.addEventListener('click',()=>setTimeout(apply,600));
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').then(reg=>{
+    const chk=()=>reg.update().catch(()=>{});
+    setInterval(chk,15*60000);
+    document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')chk()});
+    window.addEventListener('online',chk);
+  }).catch(()=>{}));
+  window.addEventListener('load',()=>{let f=null;try{f=localStorage.getItem('midia_upd')}catch(e){}if(f){try{localStorage.removeItem('midia_upd')}catch(e){}setTimeout(()=>{try{toast('Mi día se actualizó ✓')}catch(e){}},1500)}});
+}
 
 const ST={ok:'☁️ Sincronizado',saving:'⏳ Guardando…',off:'📴 Sin conexión · se guardará al volver',local:'📱 Sin cuenta · solo este dispositivo',err:'⚠️ No se pudo sincronizar, reintentando…',sync:'🔄 Sincronizando…'};
 function setState(s){SY.state=s;const el=document.getElementById('sync');if(el){el.textContent=ST[s]||'';el.dataset.s=s}}
