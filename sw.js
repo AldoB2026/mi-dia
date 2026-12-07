@@ -1,4 +1,4 @@
-const CACHE='mi-dia-v11';
+const CACHE='mi-dia-v12';
 const FILES=['./','index.html','manifest.json','icon-192.png','icon-512.png','icon-maskable-512.png','apple-touch-icon.png','supabase.js'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
@@ -9,7 +9,7 @@ self.addEventListener('fetch',e=>{
   if(isPage){
     // la página siempre se pide primero a internet: así abres la versión más nueva; sin conexión usa la copia guardada
     e.respondWith(caches.open(CACHE).then(async c=>{
-      try{const res=await timeout(fetch(r,{cache:'no-store'}),4000);if(res&&res.ok)c.put('index.html',res.clone());return res}
+      try{const res=await timeout(fetch(u.origin+u.pathname,{cache:'no-store',credentials:'same-origin'}),4000);if(res&&res.ok)c.put('index.html',res.clone());return res}
       catch(err){return (await c.match('index.html'))||(await c.match('./'))||Response.error()}
     }));
     return;
