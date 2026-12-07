@@ -209,12 +209,32 @@ details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px}
 .sbar{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line);margin:4px 0 6px}.sbar i{display:block;height:100%}
 .sleg{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--mute);margin-bottom:8px}.sleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:middle}
 .srow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.srow span:last-child{text-align:right;color:var(--mute)}.srow b{color:var(--ink)}
+#clock{position:fixed;inset:0;z-index:30;background:#07060f;color:#EDEAFB;overflow:auto;padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));color-scheme:dark}
+.ckw{max-width:1100px;margin:0 auto;display:grid;gap:26px;transition:transform 3s ease}
+.ckt{font-size:clamp(76px,24vw,190px);font-weight:200;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums;text-align:center;margin-top:18px}
+.ckt span{font-size:.26em;color:#8f88b8;margin-left:6px;font-weight:400;letter-spacing:0}
+.ckd{text-align:center;color:#a9a3cc;font-size:18px;margin-top:8px}
+.ckc{margin:22px auto 0;max-width:460px;background:#14122a;border-radius:16px;padding:14px 16px;border-left:5px solid var(--cc)}
+.ckc b{display:block;font-size:22px;margin:2px 0 8px}.ckc small{color:#a9a3cc;font-size:13px;display:block}.ckc .prog{background:#2a2650;margin:0 0 6px}
+.ckf{display:block;margin:22px auto 0;max-width:460px;width:100%;background:#2a2350;color:#EDEAFB;border:0;border-radius:16px;padding:14px;font-size:17px}
+.ckf b{font-size:26px;font-variant-numeric:tabular-nums}.ckf small{display:block;color:#a9a3cc;font-size:12px;margin-top:4px}
+.ckg{display:flex;align-items:center;justify-content:center;gap:10px;color:#a9a3cc;font-size:14px;margin-top:18px}
+.ckg .gm{--p:0;width:38px;height:38px;border-radius:50%;background:conic-gradient(#2DD4BF calc(var(--p)*1%),#2a2650 0);display:grid;place-items:center}
+.ckg .gm span{width:29px;height:29px;border-radius:50%;background:#07060f;display:grid;place-items:center;font-size:10px;font-weight:700;color:#EDEAFB}
+.ckr h3{color:#a9a3cc;font-size:13px;text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px}
+.cki{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#14122a;border:1px solid #24203f;color:#EDEAFB;border-radius:14px;padding:11px 12px;margin-bottom:8px}
+.cki .ic{font-size:20px;flex:none}.cki .tx{flex:1;min-width:0;font-size:16px;overflow-wrap:anywhere}.cki small{display:block;color:#8f88b8;font-size:12px}.cki small.late{color:#FB923C}.cki .go2{color:#A996FF;font-size:14px;flex:none}
+.ckb{display:flex;gap:8px;margin-top:14px}.ckb .btn{flex:1;padding:13px;font-size:15px}
+#clock .btn{background:#1b1838;border-color:#2e2a52;color:#EDEAFB}#clock .btn.p{background:#5B3FD1;border-color:#5B3FD1;color:#fff}
+.ckm{color:#8f88b8;font-size:13px;text-align:center;margin:12px 0 0}
+@media (orientation:landscape) and (min-width:700px){.ckw{grid-template-columns:1.15fr 1fr;align-items:center;min-height:calc(100vh - 40px)}.ckt{font-size:clamp(90px,13vw,210px);margin-top:0}}
+.hbtns{display:flex;gap:6px;flex:none}
 .toast{z-index:40!important;display:flex;align-items:center;white-space:nowrap;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:99px;font-size:14px;z-index:5}
 </style>
 </head>
 <body>
 <main>
-  <div class="hrow"><h1>Mi día</h1><button class="inst" id="instb" data-act="inst">📲 Instalar</button></div>
+  <div class="hrow"><h1>Mi día</h1><span class="hbtns"><button class="inst" data-act="clock" aria-label="Modo reloj: pantalla encendida" title="Modo reloj">🕰️ Reloj</button><button class="inst" id="instb" data-act="inst">📲 Instalar</button></span></div>
   <div id="sync" class="sync"></div>
   <p class="sub">Tu organizador personal: agenda, prioridades, pendientes y hábitos. Toca ▶ en cualquier tarea para enfocarte con temporizador.</p>
   <div class="stick">
@@ -232,6 +252,7 @@ details summary{cursor:pointer;font-weight:600;color:var(--mute);font-size:14px}
 </main>
 <div id="focus" hidden role="dialog" aria-modal="true" aria-label="Modo enfoque"></div>
 <button class="fab" data-act="qcap" aria-label="Anotar una idea rápida" title="Anotar idea rápida">💡</button>
+<div id="clock" hidden role="dialog" aria-modal="true" aria-label="Modo reloj"></div>
 <div id="modal" hidden role="dialog" aria-modal="true"></div>
 <canvas id="cf" aria-hidden="true"></canvas>
 <div id="toast" class="toast" hidden></div>
@@ -502,7 +523,7 @@ function vHoy(){
   if(isToday)h+=greet();
   const fm=(S.plan.fmin||{})[D]||0,wn=(S.plan.wins||{})[D]||0,rest=cur?toMin(cur.b)-toMin(hm):0;
   h+='<div class="card sum"><div class="ring sm" style="--p:'+p+'"><span>'+p+'%</span></div><div><strong>'+(cur?'Ahora: '+esc(cur.t):isToday&&next?'Siguiente: '+esc(next.t)+' a las '+next.a:hechos+' de '+items+' hechos')+'</strong><p>'+(cur?'Quedan <b>'+durTxt(rest)+'</b> de este bloque'+(next?' · luego '+esc(next.t):''):T.length?T.length+' pendiente'+(T.length>1?'s':'')+' para hoy':'Día organizado')+'</p><p>⏱ '+durTxt(fm)+' de enfoque · 🏆 '+wn+' logro'+(wn===1?'':'s')+'</p>'+(isToday?'':'<button class="ib" data-act="dhoy" style="margin-top:6px">Ir a hoy</button>')+'</div></div>';
-  if(isToday)h+='<button class="go" data-act="now">⚡ ¿Qué hago ahora?</button>';
+  if(isToday)h+='<button class="go" data-act="now">⚡ ¿Qué hago ahora?</button><button class="btn" data-act="clock" style="width:100%;margin:-4px 0 14px">🕰️ Modo reloj · pantalla siempre encendida</button>';
   {const dB=B.filter(b=>bd.includes(b.id)),dP=[0,1,2].filter(i=>tops.t[i]&&(tops.ok||[]).includes(i)),dH=H.filter(x=>x.done),dT=S.plan.todo.filter(t=>t.done&&t.fin&&ymd(new Date(t.fin))===D);
    const n=dB.length+dP.length+dH.length+dT.length;
    const rw=(ic,t,tp,at)=>'<div class="li"><span>'+ic+' '+esc(t)+' <em>'+tp+'</em></span><button class="undo" '+at+' aria-label="Deshacer '+esc(t)+'">↩ Deshacer</button></div>';
@@ -613,6 +634,7 @@ function render(){
   let h=S.local?'<div class="banner">Modo local: aquí tus datos no se guardan. Abre el enlace publicado e inicia sesión.</div>':'';
   h+=S.tab==='hoy'?vHoy():S.tab==='pend'?vPend():S.tab==='sem'?vSem():S.tab==='log'?vLog():S.tab==='ide'?vIdeas():vRut();
   app.innerHTML=h;
+  if(S.ck)rClock();
 }
 
 // ===== guardar =====
@@ -676,6 +698,10 @@ document.addEventListener('click',e=>{
     savePlan();toast('Rutina cargada: ajústala a tu gusto');
   }
   else if(a==='inst'){showInstall()}
+  else if(a==='clock'){openClock()}
+  else if(a==='ckclose'){closeClock()}
+  else if(a==='cknow'){closeClock();whatNow()}
+  else if(a==='ckfocus'){closeClock();rF()}
   else if(a==='sesv'){const g=sesGroups(S.hoy).find(x=>x.k===b.dataset.g);if(g)showSes(g.list,g.title)}
   else if(a==='acct'){acctAction()}
   else if(a==='restprev'){restorePrev()}
@@ -902,6 +928,59 @@ function maybeInstall(){
   if(!seen)setTimeout(()=>{if(!S.f&&$('#modal').hidden&&!S.mq.length)showInstall()},900);
 }
 
+// ===== modo reloj: pantalla siempre encendida =====
+const NOS_MP4='data:video/mp4;base64,AAAAIGZ0eXBpc29tAAACAGlzb21pc28yYXZjMW1wNDEAAAMvbW9vdgAAAGxtdmhkAAAAAAAAAAAAAAAAAAAD6AAAB9AAAQAAAQAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAgAAAll0cmFrAAAAXHRraGQAAAADAAAAAAAAAAAAAAABAAAAAAAAB9AAAAAAAAAAAAAAAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAABAAAAAAAAAAAAAAAAAABAAAAAABAAAAAQAAAAAAAkZWR0cwAAABxlbHN0AAAAAAAAAAEAAAfQAAAAAAABAAAAAAHRbWRpYQAAACBtZGhkAAAAAAAAAAAAAAAAAABAAAAAgABVxAAAAAAALWhkbHIAAAAAAAAAAHZpZGUAAAAAAAAAAAAAAABWaWRlb0hhbmRsZXIAAAABfG1pbmYAAAAUdm1oZAAAAAEAAAAAAAAAAAAAACRkaW5mAAAAHGRyZWYAAAAAAAAAAQAAAAx1cmwgAAAAAQAAATxzdGJsAAAAvHN0c2QAAAAAAAAAAQAAAKxhdmMxAAAAAAAAAAEAAAAAAAAAAAAAAAAAAAAAABAAEABIAAAASAAAAAAAAAABFUxhdmM2MC4zMS4xMDIgbGlieDI2NAAAAAAAAAAAAAAAGP//AAAAMmF2Y0MBZAAK/+EAF2dkAAqs2V7ARAAAAwAEAAADAAg8SJZYAQAEaO+8sP34+AAAAAAQcGFzcAAAAAEAAAABAAAAFGJ0cnQAAAAAAAALdAAAC3QAAAAYc3R0cwAAAAAAAAABAAAAAgAAQAAAAAAUc3RzcwAAAAAAAAABAAAAAQAAABxzdHNjAAAAAAAAAAEAAAABAAAAAgAAAAEAAAAcc3RzegAAAAAAAAAAAAAAAgAAAtEAAAAMAAAAFHN0Y28AAAAAAAAAAQAAA18AAABidWR0YQAAAFptZXRhAAAAAAAAACFoZGxyAAAAAAAAAABtZGlyYXBwbAAAAAAAAAAAAAAAAC1pbHN0AAAAJal0b28AAAAdZGF0YQAAAAEAAAAATGF2ZjYwLjE2LjEwMAAAAAhmcmVlAAAC5W1kYXQAAAK3BgX//7PcRem95tlIt5Ys2CDZI+7veDI2NCAtIGNvcmUgMTY0IHIzMTA4IDMxZTE5ZjkgLSBILjI2NC9NUEVHLTQgQVZDIGNvZGVjIC0gQ29weWxlZnQgMjAwMy0yMDIzIC0gaHR0cDovL3d3dy52aWRlb2xhbi5vcmcveDI2NC5odG1sIC0gb3B0aW9uczogY2FiYWM9MSByZWY9MSBkZWJsb2NrPTE6MDowIGFuYWx5c2U9MHgzOjB4MyBtZT1oZXggc3VibWU9MiBwc3k9MSBwc3lfcmQ9MS4wMDowLjAwIG1peGVkX3JlZj0wIG1lX3JhbmdlPTE2IGNocm9tYV9tZT0xIHRyZWxsaXM9MCA4eDhkY3Q9MSBjcW09MCBkZWFkem9uZT0yMSwxMSBmYXN0X3Bza2lwPTEgY2hyb21hX3FwX29mZnNldD0wIHRocmVhZHM9MSBsb29rYWhlYWRfdGhyZWFkcz0xIHNsaWNlZF90aHJlYWRzPTAgbnI9MCBkZWNpbWF0ZT0xIGludGVybGFjZWQ9MCBibHVyYXlfY29tcGF0PTAgc3RpdGNoYWJsZT0xIGNvbnN0cmFpbmVkX2ludHJhPTAgYmZyYW1lcz0zIGJfcHlyYW1pZD0yIGJfYWRhcHQ9MSBiX2JpYXM9MCBkaXJlY3Q9MSB3ZWlnaHRiPTEgb3Blbl9nb3A9MCB3ZWlnaHRwPTEga2V5aW50PTI1MCBrZXlpbnRfbWluPTEgc2NlbmVjdXQ9NDAgaW50cmFfcmVmcmVzaD0wIHJjX2xvb2thaGVhZD0xMCByYz1jcmYgbWJ0cmVlPTEgY3JmPTIzLjAgcWNvbXA9MC42MCBxcG1pbj0wIHFwbWF4PTY5IHFwc3RlcD00IGlwX3JhdGlvPTEuNDAgYXE9MToxLjAwAIAAAAASZYiEABn/7H/CVX/RApEebX/xAAAACEGaIRiDH/7w',NOS_WEBM='data:video/webm;base64,GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAH9EU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggHn7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYgyP9y0Sq2Rw5yBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhDuaygDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYgyP9y0Sq2Rw2fIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnXD54EAo6OBAACAEAIAnQEqEAAQAABHCIWFiJmEiAICAAwNYAD+/6tQgKOZgQPoALEBAAEQEAAYADA/9AwAAAD+/6tQgBxTu2uRu4+zgQC3iveBAfGCAZ/wgQM=';
+async function wakeOn(){
+  try{if('wakeLock' in navigator){if(!S.wl){S.wl=await navigator.wakeLock.request('screen');S.wl.addEventListener('release',()=>{S.wl=null})}S.wmode='lock';return}}catch(e){}
+  try{let v=S.ckv;if(!v){v=document.createElement('video');v.setAttribute('playsinline','');v.setAttribute('muted','');v.muted=true;v.loop=true;v.setAttribute('aria-hidden','true');v.style.cssText='position:fixed;width:2px;height:2px;opacity:.01;pointer-events:none;bottom:0;left:0';
+    const a=document.createElement('source');a.src=NOS_WEBM;a.type='video/webm';const b=document.createElement('source');b.src=NOS_MP4;b.type='video/mp4';v.append(a,b);document.body.appendChild(v);S.ckv=v}
+    await v.play();S.wmode='video';return}catch(e){}
+  S.wmode='none';
+}
+function wakeOff(){try{S.wl&&S.wl.release()}catch(e){}S.wl=null;try{S.ckv&&S.ckv.pause()}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(S.ck&&document.visibilityState==='visible')wakeOn().then(rClock)});
+function openClock(){
+  S.ck=true;S.ckm=-1;const el=$('#clock');el.hidden=false;document.body.style.overflow='hidden';
+  try{const d=document.documentElement;if(!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen().then(()=>{S.ckfs=true}).catch(()=>{})}catch(e){}
+  S.wmode='';rClock();wakeOn().then(rClock);clearInterval(S.cki);S.cki=setInterval(tickClock,1000);
+}
+function closeClock(){
+  if(!S.ck)return;S.ck=false;clearInterval(S.cki);wakeOff();const el=$('#clock');el.hidden=true;el.innerHTML='';document.body.style.overflow=S.f?'hidden':'';
+  try{if(S.ckfs&&document.fullscreenElement)document.exitFullscreen()}catch(e){}S.ckfs=false;
+}
+function tickClock(){
+  if(!S.ck)return;const n=new Date(),m=n.getHours()*60+n.getMinutes();
+  if(m!==S.ckm){S.ckm=m;rClock();return}
+  const s=$('#ck-s');if(s)s.textContent=pad(n.getSeconds());
+  const ft=$('#ck-f');if(ft&&S.f)ft.textContent=mmss(leftNow(S.f));
+}
+const ckShift=()=>Math.round(Math.random()*16-8);
+function rClock(){
+  const el=$('#clock');if(!S.ck||!el)return;
+  const n=new Date(),D=tdy(),hm=nowHM(),B=blocksFor(D),bd=S.plan.bdone[D]||[];
+  const cur=B.find(b=>b.a<=hm&&hm<b.b),up=B.filter(b=>b.a>hm&&!bd.includes(b.id)).slice(0,3);
+  const r=S.plan.top[D]||{t:[],ok:[]},L=[];
+  [0,1,2].forEach(i=>{if(r.t[i]&&!(r.ok||[]).includes(i))L.push({ic:'🎯',t:r.t[i],w:'Prioridad '+(i+1),k:'p',id:String(i)})});
+  S.plan.todo.filter(t=>!t.done&&t.d&&t.d<=D).sort(todoSort).forEach(t=>L.push({ic:'📌',t:t.t,w:t.d<D?'Atrasado':'Pendiente de hoy',k:'t',id:t.id,late:t.d<D}));
+  inst(S.me,monday(n)).filter(x=>!x.done&&x.kind==='d'&&x.date===D).forEach(x=>L.push({ic:'🔁',t:x.t.t,w:'Hábito',k:'h',id:x.t.id,key:x.key}));
+  const g=G(),td=g.days[D]||0,gp=Math.min(100,Math.round(100*td/g.goal)),max=up.length?4:6;
+  const item=(ic,t,w,k,id,key,late)=>'<button class="cki" data-act="focus" data-k="'+k+'" data-id="'+esc(id)+'"'+(key?' data-key="'+esc(key)+'"':'')+'><span class="ic">'+ic+'</span><span class="tx">'+esc(t)+'<small'+(late?' class="late"':'')+'>'+w+'</small></span><span class="go2" aria-hidden="true">▶</span></button>';
+  let h='<div class="ckw" style="transform:translate('+ckShift()+'px,'+ckShift()+'px)"><div class="ckl">';
+  h+='<div class="ckt">'+pad(n.getHours())+':'+pad(n.getMinutes())+'<span id="ck-s">'+pad(n.getSeconds())+'</span></div><div class="ckd">'+fecha(D)+'</div>';
+  if(S.f&&S.f.phase!=='win')h+='<button class="ckf" data-act="ckfocus">⏱ <b id="ck-f">'+mmss(leftNow(S.f))+'</b> · '+esc(S.f.title)+'<small>'+(S.f.run?'Cronómetro corriendo':'Cronómetro en pausa')+' · toca para volver</small></button>';
+  else if(cur){const pp=Math.round(100*(toMin(hm)-toMin(cur.a))/Math.max(1,toMin(cur.b)-toMin(cur.a)));h+='<div class="ckc" style="--cc:var(--c'+(cur.c||0)+')"><small>AHORA · hasta las '+cur.b+'</small><b>'+esc(cur.t)+'</b><span class="prog"><i style="width:'+pp+'%"></i></span><small>Quedan '+durTxt(toMin(cur.b)-toMin(hm))+(bd.includes(cur.id)?' · ✓ hecho':'')+'</small></div>'}
+  h+='<div class="ckg"><span class="gm" style="--p:'+gp+'"><span>'+(gp>=100?'✓':gp+'%')+'</span></span>'+td+' / '+g.goal+' XP hoy · 🔥 '+goalStreak()+'</div></div>';
+  h+='<div class="ckr"><h3>A continuación</h3>';
+  h+=up.map(b=>item('🕒',b.t,b.a+' – '+b.b,'b',b.id)).join('');
+  h+=L.slice(0,max).map(x=>item(x.ic,x.t,x.w,x.k,x.id,x.key,x.late)).join('');
+  if(!up.length&&!L.length)h+='<p class="ckm" style="font-size:16px">Nada pendiente por ahora 🌿<br>Disfruta tu tiempo.</p>';
+  else if(L.length>max)h+='<p class="ckm">y '+(L.length-max)+' más…</p>';
+  h+='<div class="ckb"><button class="btn p" data-act="cknow">⚡ Empezar lo siguiente</button><button class="btn" data-act="ckclose">Salir</button></div>';
+  h+='<p class="ckm">'+(S.wmode==='lock'||S.wmode==='video'?'🔆 La pantalla se quedará encendida mientras estés aquí':S.wmode==='none'?'⚠️ Este navegador no deja mantener la pantalla encendida. Úsalo desde la app instalada o sube el tiempo de apagado en Ajustes.':'')+'</p>';
+  h+='</div></div>';el.innerHTML=h;
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ck)closeClock()});
+
 // ===== modo enfoque con temporizador =====
 const tdy=()=>ymd(new Date());
 function persistF(){try{S.f?localStorage.setItem('midia_f',JSON.stringify(S.f)):localStorage.removeItem('midia_f')}catch(e){}}
@@ -970,7 +1049,7 @@ function sesGroups(D){
   L.forEach(x=>{const k=x.k+':'+x.iid;(G[k]=G[k]||{k,title:x.title,list:[],focus:0,done:false,exits:0}).list.push(x);G[k].focus+=x.focus;if(x.done)G[k].done=true;if(!x.done)G[k].exits++;G[k].title=x.title});
   return Object.values(G).sort((a,b)=>b.list[b.list.length-1].end-a.list[a.list.length-1].end);
 }
-function openF(k,id,key){
+function openF(k,id,key){if(S.ck)closeClock();
   if(S.f&&S.f.run){toast('Ya tienes un temporizador corriendo');rF();return}
   const date=(k==='p'||k==='b')?S.hoy:tdy(),it=itemOf(k,id,date);if(!it)return;
   S.f={k,id,key:key||'',date,title:it.title,sub:it.sub,dur:it.dur*60,left:it.dur*60,run:false,end:0,acc:0,last:0,phase:'work',msg:pick(ANIMO)};S.f.st=stNew(S.f);
