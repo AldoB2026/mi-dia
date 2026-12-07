@@ -403,7 +403,8 @@ if('serviceWorker' in navigator){
 }
 
 const ST={ok:'☁️ Sincronizado',saving:'⏳ Guardando…',off:'📴 Sin conexión · se guardará al volver',local:'📱 Sin cuenta · solo este dispositivo',err:'⚠️ No se pudo sincronizar, reintentando…',sync:'🔄 Sincronizando…'};
-function setState(s){SY.state=s;const el=document.getElementById('sync');if(el){el.textContent=ST[s]||'';el.dataset.s=s}}
+function setState(s){SY.state=s;const el=document.getElementById('sync');if(el){el.textContent=(s==='ok'&&SY.live?'☁️ En vivo · sincronizado':ST[s]||'');el.dataset.s=s;el.title='Toca para sincronizar ahora'}}
+document.addEventListener('click',e=>{if(e.target.closest('#sync')&&SY.mode==='cloud'){setState('sync');pull().then(()=>{if(SY.state==='sync')setState('ok')})}});
 function schedulePush(){if(SY.mode!=='cloud')return;setState('saving');clearTimeout(SY.timer);SY.timer=setTimeout(push,700)}
 async function push(){
   if(SY.mode!=='cloud'||!SY.user)return;
@@ -414,15 +415,15 @@ async function push(){
   SY.pushing=true;
   try{
     for(const n of dirty){
-      if(!metaOf(n).rt){ // primera sincronización de este dispositivo: si la nube ya tiene datos, no los pisamos
-        const {data:ex,error:e1}=await SY.sb.from('mi_dia_docs').select('name,data,updated_at,device').eq('name',n).maybeSingle();
+      if(!metaOf(n).v){ // primera sincronización de este dispositivo: si la nube ya tiene datos, no los pisamos
+        const {data:ex,error:e1}=await SY.sb.from('mi_dia_docs').select('name,data,updated_at,device,ver').eq('name',n).maybeSingle();
         if(e1)throw e1;
         if(ex){applyRemote(ex);continue}
       }
       const m=metaOf(n),at=new Date(m.t||Date.now()).toISOString();
-      const {error}=await SY.sb.from('mi_dia_docs').upsert({user_id:SY.user.id,name:n,data:LS.get(PFX+n)||{},updated_at:at,device:SY.dev});
+      const {data:sv,error}=await SY.sb.from('mi_dia_docs').upsert({user_id:SY.user.id,name:n,data:LS.get(PFX+n)||{},updated_at:at,device:SY.dev}).select('ver').single();
       if(error)throw error;
-      const cur=metaOf(n);if(cur.t===m.t)cur.dirty=false;cur.rt=at;setMeta(n,cur);
+      const cur=metaOf(n);if(cur.t===m.t)cur.dirty=false;cur.rt=at;if(sv&&sv.ver)cur.v=Math.max(cur.v||0,sv.ver);setMeta(n,cur);
     }
     setState('ok');
   }catch(e){setState(navigator.onLine?'err':'off');clearTimeout(SY.retry);SY.retry=setTimeout(push,15000)}
@@ -430,16 +431,16 @@ async function push(){
 }
 function applyRemote(r){
   const n=r&&r.name;if(!DOCS.includes(n))return;
-  const m=metaOf(n),rt=Date.parse(r.updated_at);
-  if(m.rt&&Date.parse(m.rt)>=rt)return;           // ya tenemos esta versión
-  if(m.rt&&m.dirty&&m.t>rt)return;                // lo de este dispositivo es más nuevo: se subirá
-  if(!m.rt&&LS.get(PFX+n)&&!LS.get('midia_prev:'+n))LS.set('midia_prev:'+n,LS.get(PFX+n)); // copia de seguridad antes de la 1ª sincronización
-  LS.set(PFX+n,r.data||{});setMeta(n,{t:rt,dirty:false,rt:r.updated_at});emit(n);
+  const m=metaOf(n),rv=+r.ver||0;
+  if(m.v&&rv&&rv<=m.v)return;                     // ya tenemos esta versión (el servidor decide el orden)
+  if(m.v&&m.dirty)return;                         // hay cambios de este dispositivo por subir: se suben y quedan como los más nuevos
+  if(!m.v&&LS.get(PFX+n)&&!LS.get('midia_prev:'+n))LS.set('midia_prev:'+n,LS.get(PFX+n)); // copia de seguridad antes de la 1ª sincronización
+  LS.set(PFX+n,r.data||{});setMeta(n,{t:Date.now(),dirty:false,rt:r.updated_at,v:rv||1});emit(n);
 }
 async function pull(){
   if(SY.mode!=='cloud'||!SY.user)return;
   if(!navigator.onLine){setState('off');return}
-  const {data,error}=await SY.sb.from('mi_dia_docs').select('name,data,updated_at,device');
+  const {data,error}=await SY.sb.from('mi_dia_docs').select('name,data,updated_at,device,ver');
   if(error){setState('err');return}
   const have={};(data||[]).forEach(r=>{have[r.name]=1;applyRemote(r)});
   DOCS.forEach(n=>{if(!have[n]&&LS.get(PFX+n)){const m=metaOf(n);m.dirty=true;m.t=m.t||Date.now();setMeta(n,m)}}); // subir lo que aún no está en la nube
@@ -447,9 +448,14 @@ async function pull(){
 }
 function subscribe(){
   if(SY.chan)SY.sb.removeChannel(SY.chan);
+  SY.sb.auth.getSession().then(({data})=>{try{if(data&&data.session)SY.sb.realtime.setAuth(data.session.access_token)}catch(e){}});
   SY.chan=SY.sb.channel('mi-dia-'+SY.user.id)
     .on('postgres_changes',{event:'*',schema:'public',table:'mi_dia_docs',filter:'user_id=eq.'+SY.user.id},p=>{const r=p.new;if(r&&r.name&&r.device!==SY.dev)applyRemote(r)})
-    .subscribe(st=>{if(st==='SUBSCRIBED')pull()});
+    .subscribe(st=>{
+      SY.live=st==='SUBSCRIBED';if(SY.state==='ok')setState('ok');
+      if(st==='SUBSCRIBED')pull();
+      else if(st==='CHANNEL_ERROR'||st==='TIMED_OUT'||st==='CLOSED'){clearTimeout(SY.resub);SY.resub=setTimeout(()=>{if(SY.mode==='cloud'&&SY.user)subscribe()},8000)}
+    });
 }
 function wipeLocal(){DOCS.forEach(n=>{LS.del(PFX+n);LS.del('midia_meta:'+n);LS.del('midia_prev:'+n)})}
 async function startCloud(user){
@@ -465,7 +471,7 @@ function startLocal(){SY.mode='local';LS.set('midia_noacct',1);hideAuth();setSta
 window.addEventListener('online',()=>{if(SY.mode==='cloud')pull()});
 window.addEventListener('offline',()=>{if(SY.mode==='cloud')setState('off')});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&SY.mode==='cloud')pull()});
-setInterval(()=>{if(document.visibilityState==='visible'&&SY.mode==='cloud')pull()},60000);
+setInterval(()=>{if(document.visibilityState!=='visible'||SY.mode!=='cloud')return;const now=Date.now();if(now-(SY.lastPull||0)>=(SY.live?30000:10000)){SY.lastPull=now;pull()}},5000);
 
 // ----- pantalla de inicio de sesión -----
 const AE={'Invalid login credentials':'Correo o contraseña incorrectos.','Email not confirmed':'Aún no confirmas tu correo. Busca el mensaje en tu bandeja (y en spam) y toca el enlace.','User already registered':'Ese correo ya tiene cuenta. Inicia sesión.','Password should be at least 6 characters.':'La contraseña debe tener al menos 6 caracteres.','Unable to validate email address: invalid format':'Ese correo no parece válido.'};
@@ -999,7 +1005,7 @@ function vLog(){
   h+='</div><p class="muted" style="margin-bottom:0">Cada ✓ es un día con meta cumplida. ¡Llena el calendario!</p></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14.5" r="6"/><path d="M8.2 9.8L5.5 3h4l2.5 5M15.8 9.8L18.5 3h-4L13 6"/><path d="M12 12v5"/></svg>Insignias ('+nb+'/'+BADGES.length+')</h3><div class="bdg">'+BADGES.map(b=>'<div class="bd '+(g.b[b[0]]?'':'off')+'"><i>'+(g.b[b[0]]?b[1]:'🔒')+'</i><b>'+esc(b[2])+'</b><small>'+esc(b[3])+'</small></div>').join('')+'</div></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4.5" rx="1.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5M12 8v13"/><path d="M12 8C10.5 4 6.5 3.5 6.5 6S9.5 8 12 8zM12 8c1.5-4 5.5-4.5 5.5-2S14.5 8 12 8z"/></svg>Mis recompensas</h3><p class="muted" style="margin-top:-4px">Cosas que te gustan. Al cumplir tu meta diaria, el cofre te da una al azar.</p>'+g.rw.map((r,i)=>'<div class="li"><span>'+esc(r)+'</span><button class="x" data-act="rwdel" data-i="'+i+'" aria-label="Quitar">×</button></div>').join('')+'<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="rwn" maxlength="70" placeholder="Ej.: Pedir mi comida favorita"><button class="btn p" data-act="rwadd">+</button></div></div>';
-  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.07-b</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
+  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.07-d</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
   return h;
 }
 
