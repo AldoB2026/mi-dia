@@ -1,0 +1,24 @@
+# Mi día — cada hora le pide al servidor que mande los recordatorios de ideas de negocio que ya tocan.
+# Es seguro de repetir: cada idea se recuerda como máximo una vez según la frecuencia que elegiste.
+name: Recordatorios de Mi día
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      action:
+        description: 'run (recordatorios) o pub (probar el servidor)'
+        default: 'run'
+jobs:
+  recordar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Enviar recordatorios pendientes
+        env:
+          ANON: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNyZ25rYm5lc21ydXB4bW1nemFkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTU3MDUyMjIsImV4cCI6MjExMTI4MTIyMn0.0IpNa6BTeHAzj_hBwV0LUlDw2IiqWh7WWjVIyimrGL8
+          ACTION: ${{ github.event.inputs.action || 'run' }}
+        run: |
+          curl -sS --fail-with-body -X POST "https://crgnkbnesmrupxmmgzad.supabase.co/functions/v1/mi-dia-recordatorios" \
+            -H "Authorization: Bearer $ANON" -H "apikey: $ANON" -H "Content-Type: application/json" \
+            -d "{\"action\":\"$ACTION\"}"
