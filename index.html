@@ -343,6 +343,15 @@ h3.hx>.ico{width:20px;height:20px;padding:7px;box-sizing:content-box;background:
 .negp{margin:6px 0 0;color:var(--mute);font-size:14px;font-style:italic}
 .negf{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 6px}.negf select{flex:1 1 100%;min-width:0}.negf .btn{flex:1;padding:11px 12px}
 .negadd summary{font-weight:800;color:var(--accent2,var(--pri));cursor:pointer;padding:6px 0}
+.vwrap{position:relative;display:block;flex:1 1 0;min-width:0}
+.vwrap>input,.vwrap>textarea{width:100%;padding-right:48px}
+.mic{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--pri);display:grid;place-items:center;padding:0;cursor:pointer}
+.vta .mic{top:8px;transform:none}
+.mic .ico{width:18px;height:18px}
+.mic.on{background:#E5484D;color:#fff;animation:micp 1.1s ease-out infinite}
+@keyframes micp{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}100%{box-shadow:0 0 0 14px rgba(229,72,77,0)}}
+.dictando{outline:2px solid #E5484D!important;outline-offset:1px}
+@media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
 </style>
 <script>(function(){var t='claro';try{t=localStorage.getItem('midia_tema')||'claro'}catch(e){}document.documentElement.dataset.tema=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='oscuro'?'#1c110b':'#FFF7EF'})()</script>
 </head>
@@ -1023,7 +1032,7 @@ function vLog(){
   h+='</div><p class="muted" style="margin-bottom:0">Cada ✓ es un día con meta cumplida. ¡Llena el calendario!</p></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14.5" r="6"/><path d="M8.2 9.8L5.5 3h4l2.5 5M15.8 9.8L18.5 3h-4L13 6"/><path d="M12 12v5"/></svg>Insignias ('+nb+'/'+BADGES.length+')</h3><div class="bdg">'+BADGES.map(b=>'<div class="bd '+(g.b[b[0]]?'':'off')+'"><i>'+(g.b[b[0]]?b[1]:'🔒')+'</i><b>'+esc(b[2])+'</b><small>'+esc(b[3])+'</small></div>').join('')+'</div></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4.5" rx="1.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5M12 8v13"/><path d="M12 8C10.5 4 6.5 3.5 6.5 6S9.5 8 12 8zM12 8c1.5-4 5.5-4.5 5.5-2S14.5 8 12 8z"/></svg>Mis recompensas</h3><p class="muted" style="margin-top:-4px">Cosas que te gustan. Al cumplir tu meta diaria, el cofre te da una al azar.</p>'+g.rw.map((r,i)=>'<div class="li"><span>'+esc(r)+'</span><button class="x" data-act="rwdel" data-i="'+i+'" aria-label="Quitar">×</button></div>').join('')+'<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="rwn" maxlength="70" placeholder="Ej.: Pedir mi comida favorita"><button class="btn p" data-act="rwadd">+</button></div></div>';
-  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.07-f</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
+  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.08-a</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
   return h;
 }
 
@@ -1243,6 +1252,40 @@ function rClock(){
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.ck)closeClock()});
 
+// ===== dictado por voz =====
+const SRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+const VOZ_OK=!!SRec&&window.self===window.top;
+const ICO_MIC='<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M8.5 21h7"/></svg>';
+let VZ=null;
+const vCap=t=>t?t.charAt(0).toUpperCase()+t.slice(1):t;
+const vJoin=(base,add,lines)=>{if(!add)return base;if(!base.trim())return add;return base.replace(/\s+$/,'')+(lines?'\n':' ')+add};
+function vozDecor(){
+  if(!VOZ_OK)return;
+  document.querySelectorAll('input[type=text]:not([data-voz]),textarea:not([data-voz])').forEach(el=>{
+    el.dataset.voz='1';if(el.closest('#auth'))return;
+    const w=document.createElement('span');w.className='vwrap'+(el.tagName==='TEXTAREA'?' vta':'');
+    el.parentNode.insertBefore(w,el);w.appendChild(el);
+    const b=document.createElement('button');b.type='button';b.className='mic';b.setAttribute('aria-label','Dictar por voz');b.title='Dictar por voz';b.innerHTML=ICO_MIC;
+    b.addEventListener('mousedown',ev=>ev.preventDefault());
+    b.addEventListener('click',ev=>{ev.preventDefault();ev.stopPropagation();vozToggle(el,b)});
+    w.appendChild(b);
+  });
+}
+function vozEnd(){if(!VZ)return;VZ.b.classList.remove('on');VZ.el.classList.remove('dictando');VZ=null;if(S.pending){S.pending=false;setTimeout(render,80)}}
+function vozToggle(el,b){
+  if(VZ&&VZ.el===el){try{VZ.r.stop()}catch(e){}return}
+  if(VZ){try{VZ.r.abort()}catch(e){}vozEnd()}
+  const lines=el.id==='bd',r=new SRec();r.lang='es-MX';r.interimResults=true;r.continuous=el.tagName==='TEXTAREA';r.maxAlternatives=1;
+  const base=el.value;let fin='';VZ={r,el,b};b.classList.add('on');el.classList.add('dictando');
+  r.onresult=ev=>{let tmp='';for(let i=ev.resultIndex;i<ev.results.length;i++){const t=ev.results[i][0].transcript.trim();if(!t)continue;if(ev.results[i].isFinal)fin+=(fin?(lines?'\n':' '):'')+vCap(t);else tmp+=(tmp?' ':'')+t}
+    el.value=vJoin(base,fin+(tmp?(fin?(lines?'\n':' '):'')+vCap(tmp):''),lines);if(el.tagName==='TEXTAREA')el.scrollTop=el.scrollHeight};
+  r.onerror=ev=>{const m={'not-allowed':'Permite el uso del micrófono para dictar','service-not-allowed':'Este navegador no deja usar el micrófono aquí','no-speech':'No te escuché, intenta de nuevo','network':'El dictado necesita internet','audio-capture':'No encontré un micrófono'}[ev.error];if(m)toast(m)};
+  r.onend=()=>{el.value=vJoin(base,fin,lines);el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));vozEnd()};
+  try{r.start();toast('🎤 Te escucho… habla ahora')}catch(e){vozEnd();toast('No se pudo iniciar el dictado')}
+}
+if(VOZ_OK){new MutationObserver(()=>{if(!vozDecor.q){vozDecor.q=1;requestAnimationFrame(()=>{vozDecor.q=0;vozDecor()})}}).observe(document.body,{childList:true,subtree:true});setTimeout(vozDecor,0)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VZ){try{VZ.r.stop()}catch(x){}}});
+
 // ===== modo enfoque con temporizador =====
 const tdy=()=>ymd(new Date());
 function persistF(){try{S.f?localStorage.setItem('midia_f',JSON.stringify(S.f)):localStorage.removeItem('midia_f')}catch(e){}}
@@ -1456,7 +1499,7 @@ document.addEventListener('change',e=>{
 });
 document.addEventListener('input',e=>{if(e.target.matches('#dn')){dayRec(S.hoy).n=e.target.value;clearTimeout(planT);if(S.col)planT=setTimeout(()=>S.col.doc('plan').set(JSON.parse(JSON.stringify(S.plan))).catch(()=>toast('No se pudo guardar.')),800)}});
 document.addEventListener('focusout',()=>{if(S.pending){S.pending=false;setTimeout(render,50)}});
-const soft=()=>{const a=document.activeElement;if(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.tagName==='SELECT')){S.pending=true}else render()};
+const soft=()=>{const a=document.activeElement;if(VZ||(a&&(a.tagName==='TEXTAREA'||a.tagName==='INPUT'||a.tagName==='SELECT'))){S.pending=true}else render()};
 setInterval(()=>{if(S.tab==='hoy')soft()},60000);
 setInterval(negCheck,10*60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')setTimeout(negCheck,2500)});
