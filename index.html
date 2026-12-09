@@ -372,7 +372,7 @@ h3.hx>.ico{width:20px;height:20px;padding:7px;box-sizing:content-box;background:
 .calcol.td{background-color:rgba(249,115,22,.05)}
 .calev{position:absolute;border:0;border-radius:8px;padding:3px 5px;text-align:left;overflow:hidden;font-size:11px;line-height:1.2;color:#fff;background:var(--cc,var(--pri));box-shadow:0 2px 6px rgba(0,0,0,.1);z-index:1}
 .calev b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calev small{display:block;opacity:.9;font-size:10px;white-space:nowrap}
-.calev.blk{background:color-mix(in srgb,var(--cc) 20%,var(--card));color:var(--ink);border-left:3px solid var(--cc);box-shadow:none}
+.calev.rtn{background:color-mix(in srgb,var(--cc) 20%,var(--card));color:var(--ink);border-left:3px solid var(--cc);box-shadow:none}
 .calev.dn{opacity:.5}.calev.dn b{text-decoration:line-through}
 .calev.ad{position:static;width:100%;font-size:10px;padding:2px 4px;white-space:nowrap;text-overflow:ellipsis}
 .k0{--cc:var(--c0)}.k1{--cc:var(--c1)}.k2{--cc:var(--c2)}.k3{--cc:var(--c3)}.k4{--cc:var(--c4)}.k5{--cc:var(--c5)}
@@ -382,7 +382,7 @@ h3.hx>.ico{width:20px;height:20px;padding:7px;box-sizing:content-box;background:
 .calc b{font-size:12px;padding-left:2px}.calc.out{opacity:.4}.calc.td{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}.calc.td b{color:var(--pri)}
 .cm{display:block;font-size:9.5px;line-height:1.3;padding:1px 3px;border-radius:4px;background:color-mix(in srgb,var(--cc) 22%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cm.dn{text-decoration:line-through;opacity:.55}
 .cmore,.cbl{font-size:9px;color:var(--mute);font-style:normal;padding-left:2px}
-.calg.wk .calev{padding:2px 3px}.calg.wk .calev small{display:none}.calg.wk .calev b{white-space:normal;font-size:10px;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:auto}
+.calg.wk .calev{padding:2px 3px}.calg.wk .calev small{display:none}.calg.wk .calev b{white-space:normal;font-size:10px;line-height:1.15;word-break:keep-all;overflow-wrap:normal;hyphens:none}
 .calev:not(.ad) b{margin-bottom:1px}
 .hor{display:flex;flex-direction:column}
 .horsin{padding:6px 4px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.horsin>small{color:var(--mute);font-weight:700;font-size:12px}
@@ -406,6 +406,37 @@ h3.hx>.ico{width:20px;height:20px;padding:7px;box-sizing:content-box;background:
 .wkn{margin:2px 4px;color:var(--mute);font-size:13px}
 .calopt{display:flex;justify-content:flex-end;margin:-4px 0 8px}
 .calchk{display:flex;gap:8px;align-items:center;font-size:14px}
+/* calendario estilo Google */
+.gbar{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.gtoday{border:1px solid var(--ctlbd);background:var(--ctl);border-radius:10px;padding:8px 14px;font-weight:700;color:var(--ink)}
+.garr{border:0;background:none;font-size:26px;line-height:1;width:34px;height:34px;border-radius:50%;color:var(--ink)}
+.garr:hover{background:var(--soft)}
+.gti{font-size:19px;margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gseg{margin-bottom:10px;flex-wrap:nowrap;overflow-x:auto}.gseg button{flex:1;white-space:nowrap;padding:8px 6px;font-size:13px}
+.gcard{padding:6px 4px}
+.gfoot{display:flex;gap:8px;justify-content:space-between;align-items:center;margin-bottom:6px}.gfoot .btn.p{padding:12px 22px;border-radius:16px;font-size:16px}
+.calday small{text-transform:uppercase;font-size:10.5px;letter-spacing:.04em;font-weight:700}
+.calday.td small{color:var(--pri)}
+.calday b{font-size:18px;width:34px;height:34px}
+.calg.one .calday{align-items:flex-start;padding-left:8px}
+.calhrs span{font-size:10px;right:6px;left:auto;white-space:nowrap}
+.calhrs{border-right:0}
+.calcol{background-image:repeating-linear-gradient(to bottom,var(--line) 0,var(--line) 1px,transparent 1px,transparent 48px)}
+.calev:not(.ad){display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch}
+.calev,.calev.rtn{background:var(--cc);color:#fff;border:0;border-left:0;border-radius:6px;padding:4px 6px;box-shadow:none}
+.calev.rtn{background:color-mix(in srgb,var(--cc) 78%,#fff)}
+.calev.k2{color:#3a2200}
+.calev b{font-size:12px;font-weight:600}.calev small{font-size:11px;opacity:.95}
+.calg.one .calev b{font-size:14px}.calg.one .calev small{font-size:12px}
+.calev.dn{opacity:.45}
+.calnow{height:2px;background:#EA4335}.calnow::before{background:#EA4335;width:11px;height:11px;left:-6px;top:-4.5px}
+.calcol.td{background-color:transparent}
+.calc{border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);border-radius:0;background:none;min-height:86px;padding:3px 2px;gap:2px}
+.calmg{gap:0;border-top:1px solid var(--line);border-left:1px solid var(--line)}
+.calc b{font-size:12px;font-weight:600;align-self:center;width:24px;height:24px;display:grid;place-items:center;border-radius:50%;padding:0}
+.calc.td{box-shadow:none}.calc.td b{background:var(--pri);color:#fff}
+.cm{background:var(--cc);color:#fff;border-radius:4px;font-size:10px;padding:1px 4px}
+.cm.k2{color:#3a2200}
 </style>
 <script>(function(){var t='claro';try{t=localStorage.getItem('midia_tema')||'claro'}catch(e){}document.documentElement.dataset.tema=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='oscuro'?'#1c110b':'#FFF7EF'})()</script>
 </head>
@@ -900,10 +931,10 @@ document.addEventListener('click',e=>{
     savePlan();toast('Rutina cargada: ajústala a tu gusto');
   }
   else if(a==='inst'){showInstall()}
-  else if(a==='calm'){S.cal.m=b.dataset.m;render()}
+  else if(a==='calm'){S.cal.m=b.dataset.m;S.calTop=null;render()}
   else if(a==='calhoy'){S.cal.d=tdy();S.calTop=null;render()}
-  else if(a==='calprev'||a==='calnext'){const n=a==='calnext'?1:-1,d=parse(S.cal.d);if(S.cal.m==='dia'||S.cal.m==='horario')S.cal.d=ymd(addD(d,n));else if(S.cal.m==='semana')S.cal.d=ymd(addD(d,7*n));else S.cal.d=ymd(new Date(d.getFullYear(),d.getMonth()+n,1));render()}
-  else if(a==='calgo'){S.cal.d=b.dataset.d;S.cal.m='dia';render();window.scrollTo(0,0)}
+  else if(a==='calprev'||a==='calnext'){const n=a==='calnext'?1:-1,d=parse(S.cal.d);if(S.cal.m==='dia'||S.cal.m==='horario')S.cal.d=ymd(addD(d,n));else if(S.cal.m==='3d')S.cal.d=ymd(addD(d,3*n));else if(S.cal.m==='lista')S.cal.d=ymd(addD(d,14*n));else if(S.cal.m==='semana')S.cal.d=ymd(addD(d,7*n));else S.cal.d=ymd(new Date(d.getFullYear(),d.getMonth()+n,1));render()}
+  else if(a==='calgo'){S.cal.d=b.dataset.d;S.cal.m='dia';S.calTop=null;render();window.scrollTo(0,0)}
   else if(a==='calrut'){S.cal.rut=S.cal.rut===false;render()}
   else if(a==='caladd'){let m;if(b.dataset.m)m=+b.dataset.m;else if(b.classList.contains('calcol')){const r=b.getBoundingClientRect();m=CAL_H0*60+Math.floor(((e.clientY-r.top)/CAL_PX)*2)*30}else{const n=new Date();m=(n.getHours()+1)*60}calAddModal(b.dataset.d||tdy(),m)}
   else if(a==='calev'){calEvModal(b.dataset.k||'t',id,b.dataset.d||((S.plan.todo.find(x=>x.id===id)||{}).d)||tdy())}
@@ -1097,7 +1128,7 @@ function vLog(){
   h+='</div><p class="muted" style="margin-bottom:0">Cada ✓ es un día con meta cumplida. ¡Llena el calendario!</p></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14.5" r="6"/><path d="M8.2 9.8L5.5 3h4l2.5 5M15.8 9.8L18.5 3h-4L13 6"/><path d="M12 12v5"/></svg>Insignias ('+nb+'/'+BADGES.length+')</h3><div class="bdg">'+BADGES.map(b=>'<div class="bd '+(g.b[b[0]]?'':'off')+'"><i>'+(g.b[b[0]]?b[1]:'🔒')+'</i><b>'+esc(b[2])+'</b><small>'+esc(b[3])+'</small></div>').join('')+'</div></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4.5" rx="1.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5M12 8v13"/><path d="M12 8C10.5 4 6.5 3.5 6.5 6S9.5 8 12 8zM12 8c1.5-4 5.5-4.5 5.5-2S14.5 8 12 8z"/></svg>Mis recompensas</h3><p class="muted" style="margin-top:-4px">Cosas que te gustan. Al cumplir tu meta diaria, el cofre te da una al azar.</p>'+g.rw.map((r,i)=>'<div class="li"><span>'+esc(r)+'</span><button class="x" data-act="rwdel" data-i="'+i+'" aria-label="Quitar">×</button></div>').join('')+'<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="rwn" maxlength="70" placeholder="Ej.: Pedir mi comida favorita"><button class="btn p" data-act="rwadd">+</button></div></div>';
-  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.08-c</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
+  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.08-d</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
   return h;
 }
 
@@ -1366,16 +1397,16 @@ function calEvents(D){
 }
 function calCols(days){
   const today=tdy(),nowM=toMin(nowHM());
-  let h='<div class="calg'+(days.length>1?' wk':'')+'" style="--cols:'+days.length+'"><div class="calhd"><span></span>'+days.map(D=>{const d=parse(D);return '<button class="calday'+(D===today?' td':'')+'" data-act="calgo" data-d="'+D+'"><small>'+DAYS[wd(D)]+'</small><b>'+d.getDate()+'</b></button>'}).join('')+'</div>';
+  let h='<div class="calg'+(days.length>3?' wk':'')+(days.length===1?' one':'')+'" style="--cols:'+days.length+'"><div class="calhd"><span></span>'+days.map(D=>{const d=parse(D);return '<button class="calday'+(D===today?' td':'')+'" data-act="calgo" data-d="'+D+'"><small>'+DAYS[wd(D)]+'</small><b>'+d.getDate()+'</b></button>'}).join('')+'</div>';
   const ad=days.map(D=>S.plan.todo.filter(t=>t.d===D&&!t.h));
   if(ad.some(a=>a.length))h+='<div class="calad"><span class="calhl">Sin hora</span>'+ad.map(a=>'<div>'+a.map(t=>'<button class="calev ad k'+(t.c||0)+(t.done?' dn':'')+'" data-act="calev" data-k="t" data-id="'+t.id+'">'+esc(t.t)+'</button>').join('')+'</div>').join('')+'</div>';
   h+='<div class="calsc" id="calsc"><div class="calbody" style="height:'+(CAL_H1-CAL_H0)*CAL_PX+'px"><div class="calhrs">';
-  for(let H=CAL_H0;H<CAL_H1;H++)h+='<span style="top:'+(H-CAL_H0)*CAL_PX+'px">'+pad(H)+':00</span>';
+  for(let H=CAL_H0;H<CAL_H1;H++)h+='<span style="top:'+(H-CAL_H0)*CAL_PX+'px">'+(H===CAL_H0?'':calHL(H))+'</span>';
   h+='</div>';
   days.forEach(D=>{
     h+='<div class="calcol'+(D===today?' td':'')+'" data-act="caladd" data-d="'+D+'">';
-    calEvents(D).forEach(x=>{if(x.e<=CAL_H0*60)return;const s=Math.max(x.s,CAL_H0*60),top=(s-CAL_H0*60)*CAL_PX/60,ht=Math.max(20,(Math.min(x.e,CAL_H1*60)-s)*CAL_PX/60);
-      h+='<button class="calev '+(x.k==='b'?'blk':'tdo')+' k'+x.c+(x.done?' dn':'')+'" style="top:'+top+'px;height:'+ht+'px;left:calc('+(x.lane*100/x.n)+'% + 2px);width:calc('+(100/x.n)+'% - 4px)" data-act="calev" data-k="'+x.k+'" data-id="'+x.id+'" data-d="'+D+'"><b>'+esc(x.t)+'</b>'+(ht>=34?'<small>'+hhmm(x.s)+' – '+hhmm(x.e)+'</small>':'')+'</button>'});
+    calEvents(D).filter(x=>S.cal.rut!==false||x.k!=='b').forEach(x=>{if(x.e<=CAL_H0*60)return;const s=Math.max(x.s,CAL_H0*60),top=(s-CAL_H0*60)*CAL_PX/60,ht=Math.max(20,(Math.min(x.e,CAL_H1*60)-s)*CAL_PX/60);
+      h+='<button class="calev '+(x.k==='b'?'rtn':'tdo')+' k'+x.c+(x.done?' dn':'')+'" style="top:'+top+'px;height:'+ht+'px;left:calc('+(x.lane*100/x.n)+'% + 2px);width:calc('+(100/x.n)+'% - 4px)" data-act="calev" data-k="'+x.k+'" data-id="'+x.id+'" data-d="'+D+'"><b>'+esc(x.t)+'</b>'+(ht>=34?'<small>'+hhmm(x.s)+' – '+hhmm(x.e)+(x.k==='b'?' · rutina':'')+'</small>':'')+'</button>'});
     if(D===today&&nowM>=CAL_H0*60)h+='<i class="calnow" style="top:'+(nowM-CAL_H0*60)*CAL_PX/60+'px"></i>';
     h+='</div>';
   });
@@ -1417,17 +1448,23 @@ function calWeekList(days){
     return h;
   }).join('')+'</div>';
 }
+function calHL(H){return H===0?'12 a.m.':H<12?H+' a.m.':H===12?'12 p.m.':(H-12)+' p.m.'}
+function calTitle(days){const a=parse(days[0]),z=parse(days[days.length-1]);
+  if(a.getMonth()===z.getMonth())return MESL[a.getMonth()]+' '+a.getFullYear();
+  return MES[a.getMonth()]+' – '+MES[z.getMonth()]+' '+z.getFullYear()}
 function vCal(){
-  const C=S.cal||(S.cal={m:'dia',d:tdy()}),d=parse(C.d);let title,body;if(C.m==='horario')C.m='dia';
-  if(C.m==='dia'){title=(C.d===tdy()?'Hoy · ':'')+fecha(C.d);body=calHorario(C.d)}
-  else if(C.m==='semana'){const w=monday(d),days=[...Array(7)].map((_,i)=>ymd(addD(w,i))),e=addD(w,6);title=w.getDate()+' '+MES[w.getMonth()]+' – '+e.getDate()+' '+MES[e.getMonth()]+' '+e.getFullYear();body=calWeekList(days)}
+  const C=S.cal||(S.cal={m:'dia',d:tdy()}),d=parse(C.d);if(C.m==='horario')C.m='dia';let title,body;
+  if(C.m==='dia'){title=fecha(C.d);body=calCols([C.d])}
+  else if(C.m==='3d'){const days=[0,1,2].map(i=>ymd(addD(d,i)));title=calTitle(days);body=calCols(days)}
+  else if(C.m==='semana'){const w=monday(d),days=[...Array(7)].map((_,i)=>ymd(addD(w,i)));title=calTitle(days);body=calCols(days)}
+  else if(C.m==='lista'){const days=[...Array(14)].map((_,i)=>ymd(addD(d,i))).filter((D,i)=>i===0||calEvents(D).some(x=>S.cal.rut!==false||x.k!=='b')||S.plan.todo.some(t=>t.d===D));title='Próximos días';body=calWeekList(days)}
   else{title=MESL[d.getMonth()]+' '+d.getFullYear();body=calMonth(d)}
-  let h='<div class="calbar"><div class="chips seg">'+[['dia','Día'],['semana','Semana'],['mes','Mes']].map(([k,l])=>'<button data-act="calm" data-m="'+k+'" aria-pressed="'+(C.m===k)+'">'+l+'</button>').join('')+'</div><button class="ib" data-act="calhoy">Hoy</button></div>';
-  h+='<div class="nav"><button class="ib" data-act="calprev" aria-label="Anterior">‹</button><b class="'+(C.m==='mes'?'calti':'')+'">'+title+'</b><button class="ib" data-act="calnext" aria-label="Siguiente">›</button></div>';
-  if(C.m!=='mes')h+='<div class="calopt"><button class="ib" data-act="calrut">'+(C.rut===false?'Mostrar mi rutina':'Ocultar mi rutina')+'</button></div>';
-  h+='<div class="card calcard">'+body+'</div>';
-  h+='<button class="btn p" data-act="caladd" data-d="'+C.d+'" style="width:100%">＋ Agendar algo</button>';
-  h+='<p class="muted" style="text-align:center">'+(C.m==='mes'?'Toca un día para verlo por horas.':C.m!=='mes'?'Toca ＋ en cualquier hora para agendar algo, o toca una actividad para completarla, moverla o empezarla.':'Toca un espacio vacío para agendar algo a esa hora. Los bloques de tu rutina aparecen solos.')+'</p>';
+  title=title.charAt(0).toUpperCase()+title.slice(1);
+  let h='<div class="gbar"><button class="gtoday" data-act="calhoy">Hoy</button><button class="garr" data-act="calprev" aria-label="Anterior">‹</button><button class="garr" data-act="calnext" aria-label="Siguiente">›</button><b class="gti">'+title+'</b></div>';
+  h+='<div class="chips seg gseg">'+[['lista','Lista'],['dia','Día'],['3d','3 días'],['semana','Semana'],['mes','Mes']].map(([k,l])=>'<button data-act="calm" data-m="'+k+'" aria-pressed="'+(C.m===k)+'">'+l+'</button>').join('')+'</div>';
+  h+='<div class="card calcard gcard">'+body+'</div>';
+  h+='<div class="gfoot"><button class="ib" data-act="calrut">'+(C.rut===false?'Mostrar mi rutina':'Ocultar mi rutina')+'</button><button class="btn p" data-act="caladd" data-d="'+C.d+'">＋ Crear</button></div>';
+  h+='<p class="muted" style="text-align:center;font-size:13px">'+(C.m==='mes'?'Toca un día para verlo por horas.':'Toca un espacio vacío para crear algo a esa hora. Toca una actividad para completarla, moverla o empezarla.')+'</p>';
   return h;
 }
 function calAfter(){
