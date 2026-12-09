@@ -359,14 +359,14 @@ h3.hx>.ico{width:20px;height:20px;padding:7px;box-sizing:content-box;background:
 .calti{text-transform:capitalize}
 .calcard{padding:8px 6px}
 .calg{font-size:12px}
-.calhd,.calad{display:grid;grid-template-columns:38px repeat(var(--cols),minmax(0,1fr));gap:2px}
+.calhd,.calad{display:grid;grid-template-columns:52px repeat(var(--cols),minmax(0,1fr));gap:2px}
 .calday{border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;color:var(--ink);gap:2px}
 .calday small{color:var(--mute);font-size:11px}.calday b{font-size:15px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
 .calday.td b{background:var(--pri);color:#fff}
 .calad{border-top:1px solid var(--line);padding:4px 0}.calad>div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .calhl{font-size:10px;color:var(--mute);align-self:center;line-height:1.1}
 .calsc{max-height:62vh;overflow-y:auto;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
-.calbody{position:relative;display:grid;grid-template-columns:38px repeat(var(--cols),minmax(0,1fr))}
+.calbody{position:relative;display:grid;grid-template-columns:52px repeat(var(--cols),minmax(0,1fr))}
 .calhrs{position:relative}.calhrs span{position:absolute;left:0;font-size:10px;color:var(--mute);transform:translateY(-6px)}.calhrs span:first-child{transform:none}
 .calcol{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line) 0,var(--line) 1px,transparent 1px,transparent 48px);cursor:pointer}
 .calcol.td{background-color:rgba(249,115,22,.05)}
@@ -437,6 +437,19 @@ h3.hx>.ico{width:20px;height:20px;padding:7px;box-sizing:content-box;background:
 .calc.td{box-shadow:none}.calc.td b{background:var(--pri);color:#fff}
 .cm{background:var(--cc);color:#fff;border-radius:4px;font-size:10px;padding:1px 4px}
 .cm.k2{color:#3a2200}
+/* horas más definidas */
+.calcol{background-image:linear-gradient(to bottom,var(--hl) 0,var(--hl) 1px,transparent 1px),linear-gradient(to bottom,transparent 0,transparent 40px,var(--hl2) 40px,var(--hl2) 41px,transparent 41px);background-size:100% 80px,100% 80px;background-repeat:repeat-y}
+html:root:root:root{--hl:#E2C9B2;--hl2:#F3E6D9}
+html[data-tema="oscuro"]:root:root{--hl:rgba(255,220,190,.22);--hl2:rgba(255,220,190,.08)}
+.calhrs span{font-size:11.5px;font-weight:700;color:var(--ink);opacity:.75;transform:translateY(-7px)}
+.calev{border:1px solid var(--card)!important;border-radius:6px}
+.calev.sh{flex-direction:row!important;align-items:center!important;gap:6px;padding:0 6px!important}
+.calev.sh b{flex:1;min-width:0;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin:0}
+.calev.sh small{flex:none;font-size:10.5px;font-weight:700;opacity:1}
+.calev.xs b{font-size:10.5px}.calev.xs small{font-size:9.5px}
+.calg.wk .calev.sh small{display:none}
+.calg.wk .calev b{white-space:nowrap!important;text-overflow:clip!important}
+.calhrs span{right:8px;left:auto}
 </style>
 <script>(function(){var t='claro';try{t=localStorage.getItem('midia_tema')||'claro'}catch(e){}document.documentElement.dataset.tema=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='oscuro'?'#1c110b':'#FFF7EF'})()</script>
 </head>
@@ -936,7 +949,7 @@ document.addEventListener('click',e=>{
   else if(a==='calprev'||a==='calnext'){const n=a==='calnext'?1:-1,d=parse(S.cal.d);if(S.cal.m==='dia'||S.cal.m==='horario')S.cal.d=ymd(addD(d,n));else if(S.cal.m==='3d')S.cal.d=ymd(addD(d,3*n));else if(S.cal.m==='lista')S.cal.d=ymd(addD(d,14*n));else if(S.cal.m==='semana')S.cal.d=ymd(addD(d,7*n));else S.cal.d=ymd(new Date(d.getFullYear(),d.getMonth()+n,1));render()}
   else if(a==='calgo'){S.cal.d=b.dataset.d;S.cal.m='dia';S.calTop=null;render();window.scrollTo(0,0)}
   else if(a==='calrut'){S.cal.rut=S.cal.rut===false;render()}
-  else if(a==='caladd'){let m;if(b.dataset.m)m=+b.dataset.m;else if(b.classList.contains('calcol')){const r=b.getBoundingClientRect();m=CAL_H0*60+Math.floor(((e.clientY-r.top)/CAL_PX)*2)*30}else{const n=new Date();m=(n.getHours()+1)*60}calAddModal(b.dataset.d||tdy(),m)}
+  else if(a==='caladd'){let m;if(b.dataset.m)m=+b.dataset.m;else if(b.classList.contains('calcol')){const r=b.getBoundingClientRect();m=CAL_H0*60+Math.floor(((e.clientY-r.top)/CAL_PX)*4)*15}else{const n=new Date();m=(n.getHours()+1)*60}calAddModal(b.dataset.d||tdy(),m)}
   else if(a==='calev'){calEvModal(b.dataset.k||'t',id,b.dataset.d||((S.plan.todo.find(x=>x.id===id)||{}).d)||tdy())}
   else if(a==='negadd'){const t=$('#nnt').value.trim();if(!t){toast('Escribe el nombre de tu idea');return}S.plan.neg=S.plan.neg||[];S.plan.neg.push({id:uid(),t,por:$('#nnp').value.trim(),paso:$('#nns').value.trim(),estado:'idea',freq:+$('#nnf').value,at:Date.now()});savePlan();award(5);toast('Idea guardada 💼 Te la recordaré')}
   else if(a==='nest'){const x=negActive().find(y=>y.id===id);if(x){const i=NEST.findIndex(s=>s[0]===(x.estado||'idea'));x.estado=NEST[(i+1)%NEST.length][0];savePlan();if(x.estado==='lanzada'){award(50);confetti(true);fanfare();toast('¡Lanzaste tu negocio! 🚀🎉')}}}
@@ -1383,7 +1396,7 @@ if(VOZ_OK){new MutationObserver(()=>{if(!vozDecor.q){vozDecor.q=1;requestAnimati
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VZ){try{VZ.r.stop()}catch(x){}}});
 
 // ===== calendario (Agenda): día, semana y mes =====
-const CAL_H0=6,CAL_H1=24,CAL_PX=48;
+const CAL_H0=6,CAL_H1=24,CAL_PX=80;
 const hhmm=m=>{m=Math.max(0,Math.min(1439,Math.round(m)));return pad(Math.floor(m/60))+':'+pad(m%60)};
 function calEvents(D){
   const ev=[],bd=S.plan.bdone[D]||[];
@@ -1405,8 +1418,8 @@ function calCols(days){
   h+='</div>';
   days.forEach(D=>{
     h+='<div class="calcol'+(D===today?' td':'')+'" data-act="caladd" data-d="'+D+'">';
-    calEvents(D).filter(x=>S.cal.rut!==false||x.k!=='b').forEach(x=>{if(x.e<=CAL_H0*60)return;const s=Math.max(x.s,CAL_H0*60),top=(s-CAL_H0*60)*CAL_PX/60,ht=Math.max(20,(Math.min(x.e,CAL_H1*60)-s)*CAL_PX/60);
-      h+='<button class="calev '+(x.k==='b'?'rtn':'tdo')+' k'+x.c+(x.done?' dn':'')+'" style="top:'+top+'px;height:'+ht+'px;left:calc('+(x.lane*100/x.n)+'% + 2px);width:calc('+(100/x.n)+'% - 4px)" data-act="calev" data-k="'+x.k+'" data-id="'+x.id+'" data-d="'+D+'"><b>'+esc(x.t)+'</b>'+(ht>=34?'<small>'+hhmm(x.s)+' – '+hhmm(x.e)+(x.k==='b'?' · rutina':'')+'</small>':'')+'</button>'});
+    calEvents(D).filter(x=>S.cal.rut!==false||x.k!=='b').forEach(x=>{if(x.e<=CAL_H0*60)return;const s=Math.max(x.s,CAL_H0*60),top=(s-CAL_H0*60)*CAL_PX/60,ht=Math.max(17,(Math.min(x.e,CAL_H1*60)-s)*CAL_PX/60);
+      h+='<button class="calev '+(x.k==='b'?'rtn':'tdo')+' k'+x.c+(x.done?' dn':'')+(ht<40?' sh':'')+(ht<24?' xs':'')+'" style="top:'+top+'px;height:'+ht+'px;left:calc('+(x.lane*100/x.n)+'% + 2px);width:calc('+(100/x.n)+'% - 4px)" data-act="calev" data-k="'+x.k+'" data-id="'+x.id+'" data-d="'+D+'"><b>'+esc(x.t)+'</b><small>'+(ht>=40?hhmm(x.s)+' – '+hhmm(x.e)+(x.k==='b'?' · rutina':''):hhmm(x.s)+(x.e-x.s<60?' · '+(x.e-x.s)+' min':''))+'</small></button>'});
     if(D===today&&nowM>=CAL_H0*60)h+='<i class="calnow" style="top:'+(nowM-CAL_H0*60)*CAL_PX/60+'px"></i>';
     h+='</div>';
   });
