@@ -41,7 +41,7 @@ h3{font-size:17px;margin:0 0 10px}
 button{font:inherit;color:inherit;cursor:pointer}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:14px}
 .stick{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0 2px;margin-bottom:12px}
-.tabs{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.tabs{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
 .tab{padding:7px 2px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-weight:600;font-size:12px;white-space:nowrap;display:flex;flex-direction:column;align-items:center;gap:1px;line-height:1.2}
 .tab i{font-style:normal;font-size:18px}
 .hdr{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 12px;margin-bottom:6px;width:100%;text-align:left}
@@ -352,6 +352,39 @@ h3.hx>.ico{width:20px;height:20px;padding:7px;box-sizing:content-box;background:
 @keyframes micp{0%{box-shadow:0 0 0 0 rgba(229,72,77,.55)}100%{box-shadow:0 0 0 14px rgba(229,72,77,0)}}
 .dictando{outline:2px solid #E5484D!important;outline-offset:1px}
 @media (prefers-reduced-motion:reduce){.mic.on{animation:none}}
+/* agenda */
+.tab{font-size:11px;padding:7px 1px}
+.calbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.seg button{padding:8px 14px;font-weight:700}
+.calti{text-transform:capitalize}
+.calcard{padding:8px 6px}
+.calg{font-size:12px}
+.calhd,.calad{display:grid;grid-template-columns:38px repeat(var(--cols),minmax(0,1fr));gap:2px}
+.calday{border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;color:var(--ink);gap:2px}
+.calday small{color:var(--mute);font-size:11px}.calday b{font-size:15px;width:28px;height:28px;display:grid;place-items:center;border-radius:50%}
+.calday.td b{background:var(--pri);color:#fff}
+.calad{border-top:1px solid var(--line);padding:4px 0}.calad>div{display:flex;flex-direction:column;gap:2px;min-width:0}
+.calhl{font-size:10px;color:var(--mute);align-self:center;line-height:1.1}
+.calsc{max-height:62vh;overflow-y:auto;border-top:1px solid var(--line);-webkit-overflow-scrolling:touch}
+.calbody{position:relative;display:grid;grid-template-columns:38px repeat(var(--cols),minmax(0,1fr))}
+.calhrs{position:relative}.calhrs span{position:absolute;left:0;font-size:10px;color:var(--mute);transform:translateY(-6px)}.calhrs span:first-child{transform:none}
+.calcol{position:relative;border-left:1px solid var(--line);background-image:repeating-linear-gradient(to bottom,var(--line) 0,var(--line) 1px,transparent 1px,transparent 48px);cursor:pointer}
+.calcol.td{background-color:rgba(249,115,22,.05)}
+.calev{position:absolute;border:0;border-radius:8px;padding:3px 5px;text-align:left;overflow:hidden;font-size:11px;line-height:1.2;color:#fff;background:var(--cc,var(--pri));box-shadow:0 2px 6px rgba(0,0,0,.1);z-index:1}
+.calev b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.calev small{display:block;opacity:.9;font-size:10px;white-space:nowrap}
+.calev.blk{background:color-mix(in srgb,var(--cc) 20%,var(--card));color:var(--ink);border-left:3px solid var(--cc);box-shadow:none}
+.calev.dn{opacity:.5}.calev.dn b{text-decoration:line-through}
+.calev.ad{position:static;width:100%;font-size:10px;padding:2px 4px;white-space:nowrap;text-overflow:ellipsis}
+.k0{--cc:var(--c0)}.k1{--cc:var(--c1)}.k2{--cc:var(--c2)}.k3{--cc:var(--c3)}.k4{--cc:var(--c4)}.k5{--cc:var(--c5)}
+.calnow{position:absolute;left:-1px;right:0;height:2px;background:#E5484D;z-index:2;pointer-events:none}.calnow::before{content:"";position:absolute;left:-4px;top:-3px;width:8px;height:8px;border-radius:50%;background:#E5484D}
+.calmh,.calmg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}.calmh span{text-align:center;font-size:11px;color:var(--mute);padding:4px 0}
+.calc{min-height:70px;border:1px solid var(--line);background:var(--ctl);border-radius:10px;padding:3px;display:flex;flex-direction:column;gap:2px;align-items:stretch;text-align:left;overflow:hidden;min-width:0;color:var(--ink)}
+.calc b{font-size:12px;padding-left:2px}.calc.out{opacity:.4}.calc.td{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}.calc.td b{color:var(--pri)}
+.cm{display:block;font-size:9.5px;line-height:1.3;padding:1px 3px;border-radius:4px;background:color-mix(in srgb,var(--cc) 22%,transparent);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cm.dn{text-decoration:line-through;opacity:.55}
+.cmore,.cbl{font-size:9px;color:var(--mute);font-style:normal;padding-left:2px}
+.calg.wk .calev{padding:2px 3px}.calg.wk .calev small{display:none}.calg.wk .calev b{white-space:normal;font-size:10px;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:auto}
+.calev:not(.ad) b{margin-bottom:1px}
+.calchk{display:flex;gap:8px;align-items:center;font-size:14px}
 </style>
 <script>(function(){var t='claro';try{t=localStorage.getItem('midia_tema')||'claro'}catch(e){}document.documentElement.dataset.tema=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='oscuro'?'#1c110b':'#FFF7EF'})()</script>
 </head>
@@ -366,7 +399,8 @@ h3.hx>.ico{width:20px;height:20px;padding:7px;box-sizing:content-box;background:
     <button class="tab on" data-act="tab" data-t="hoy"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></i>Hoy</button>
     <button class="tab" data-act="tab" data-t="ide"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21.5h4"/><path d="M12 2.5a6.5 6.5 0 0 0-3.8 11.8c.6.5.8 1.1.8 1.8V16h6v-.1c0-.7.3-1.3.8-1.8A6.5 6.5 0 0 0 12 2.5z"/></svg></i>Ideas</button>
     <button class="tab" data-act="tab" data-t="pend"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5l1.8 1.8 3-3.3M3.5 13.5l1.8 1.8 3-3.3M11.5 7h9M11.5 14h9M11.5 20h9M4.5 20h1.5"/></svg></i>Tareas</button>
-    <button class="tab" data-act="tab" data-t="sem"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg></i>Semana</button>
+    <button class="tab" data-act="tab" data-t="cal"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="3.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/><path d="M8 13.5h.01M12 13.5h.01M16 13.5h.01M8 17h.01M12 17h.01"/></svg></i>Agenda</button>
+    <button class="tab" data-act="tab" data-t="sem"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17M7 17v-5M12 17V6.5M17 17v-8"/></svg></i>Semana</button>
     <button class="tab" data-act="tab" data-t="rut"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2.2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2.2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="3.75"/></svg></i>Rutina</button>
     <button class="tab" data-act="tab" data-t="log"><i><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8M12 16.5V21M7 3.5h10v5.5a5 5 0 0 1-10 0z"/><path d="M17 5h2.5a.5.5 0 0 1 .5.5V7a3.5 3.5 0 0 1-3.2 3.5M7 5H4.5a.5.5 0 0 0-.5.5V7a3.5 3.5 0 0 0 3.2 3.5"/></svg></i>Logros</button>
   </div>
@@ -702,7 +736,7 @@ function vHoy(){
 const rowH=x=>'<div class="rw"><button class="row '+(x.done?'on ':'')+(x.st==='miss'?'miss':'')+'" data-act="toggle" data-key="'+x.key+'" data-id="'+esc(x.t.id)+'"><span class="box"></span><span class="nm">'+esc(x.t.t)+'</span>'+(x.st==='miss'?'<span class="tag">sin cumplir</span>':'')+'</button>'+(x.done?'':'<button class="play" data-act="focus" data-k="h" data-id="'+esc(x.t.id)+'" data-key="'+x.key+'" aria-label="Empezar con temporizador">▶</button>')+'</div>';
 function rowT(t){
   const late=t.d&&t.d<ymd(new Date())&&!t.done;
-  return '<div class="row '+(t.done?'on':'')+'" style="cursor:default"><span class="box" data-act="tok" data-id="'+t.id+'" role="checkbox" aria-checked="'+(t.done?'true':'false')+'" tabindex="0" style="cursor:pointer"></span><span class="nm"><span class="dot" style="--cc:var(--c'+(t.c||0)+')"></span>'+esc(t.t)+'<small>'+esc(CATS[t.c||0])+(t.d?' · '+(late?'venció '+corta(t.d):corta(t.d)):' · sin fecha')+'</small></span><span class="pr '+t.p+'">'+PRI[t.p]+'</span>'+(t.done?'':'<button class="play" data-act="focus" data-k="t" data-id="'+t.id+'" aria-label="Empezar con temporizador">▶</button>')+'<button class="x" data-act="tdel" data-id="'+t.id+'" aria-label="Quitar">×</button></div>';
+  return '<div class="row '+(t.done?'on':'')+'" style="cursor:default"><span class="box" data-act="tok" data-id="'+t.id+'" role="checkbox" aria-checked="'+(t.done?'true':'false')+'" tabindex="0" style="cursor:pointer"></span><span class="nm"><span class="dot" style="--cc:var(--c'+(t.c||0)+')"></span>'+esc(t.t)+'<small>'+esc(CATS[t.c||0])+(t.d?' · '+(late?'venció '+corta(t.d):corta(t.d))+(t.h?' '+t.h:''):' · sin fecha')+'</small></span><span class="pr '+t.p+'">'+PRI[t.p]+'</span>'+(t.done?'':'<button class="play" data-act="focus" data-k="t" data-id="'+t.id+'" aria-label="Empezar con temporizador">▶</button>')+'<button class="x" data-act="tdel" data-id="'+t.id+'" aria-label="Quitar">×</button></div>';
 }
 function vPend(){
   const all=S.plan.todo,f=S.fcat;
@@ -711,7 +745,7 @@ function vPend(){
   const late=open.filter(t=>t.d&&t.d<today),hoy=open.filter(t=>t.d===today),prox=open.filter(t=>t.d&&t.d>today),sin=open.filter(t=>!t.d);
   let h='<div class="card"><h3>Nuevo pendiente</h3><div class="frm"><input type="text" id="pt" maxlength="100" placeholder="Ej.: Pagar la luz">';
   h+='<div class="two"><select id="pp"><option value="a">Prioridad alta</option><option value="m" selected>Prioridad media</option><option value="b">Prioridad baja</option></select><select id="pc">'+CATS.map((c,i)=>'<option value="'+i+'">'+c+'</option>').join('')+'</select></div>';
-  h+='<div class="two"><input type="date" id="pd" aria-label="Fecha límite"><button class="btn p" data-act="padd">Agregar</button></div></div></div>';
+  h+='<div class="two"><input type="date" id="pd" aria-label="Fecha límite"><input type="time" id="ph" step="900" aria-label="Hora (opcional)"></div><button class="btn p" data-act="padd" style="width:100%">Agregar</button></div></div>';
   h+='<div class="chips" style="margin-bottom:12px"><button data-act="fcat" data-c="" aria-pressed="'+(f===''?'true':'false')+'">Todas</button>'+CATS.map((c,i)=>'<button data-act="fcat" data-c="'+i+'" aria-pressed="'+(f===String(i)?'true':'false')+'">'+c+'</button>').join('')+'</div>';
   const sec=(t,l,cls)=>l.length?'<div class="card '+(cls||'')+'"><h3>'+t+' ('+l.length+')</h3>'+l.map(rowT).join('')+'</div>':'';
   h+=sec('⚠️ Vencidos',late,'no')+sec('Hoy',hoy)+sec('Próximos',prox)+sec('Sin fecha',sin);
@@ -778,8 +812,9 @@ function render(){
   const app=$('#app');
   if(!S.ready&&!S.local){app.innerHTML='<p class="muted">Cargando…</p>';return}
   let h=S.local?'<div class="banner">Modo local: aquí tus datos no se guardan. Abre el enlace publicado e inicia sesión.</div>':'';
-  h+=S.tab==='hoy'?vHoy():S.tab==='pend'?vPend():S.tab==='sem'?vSem():S.tab==='log'?vLog():S.tab==='ide'?vIdeas():vRut();
+  h+=S.tab==='hoy'?vHoy():S.tab==='pend'?vPend():S.tab==='sem'?vSem():S.tab==='log'?vLog():S.tab==='cal'?vCal():S.tab==='ide'?vIdeas():vRut();
   app.innerHTML=h;
+  if(S.tab==='cal')calAfter();
   if(S.ck)rClock();
 }
 
@@ -819,7 +854,7 @@ document.addEventListener('click',e=>{
   else if(a==='tok'){const t=S.plan.todo.find(x=>x.id===id);if(t){t.done=!t.done;t.fin=t.done?Date.now():0;savePlan();const v=t.p==='a'?25:15;award(t.done?v:-v,{done:true});if(t.done)toastU('Pendiente completado ✓',()=>{t.done=false;t.fin=0;savePlan();award(-v,{done:true});toast('Listo, volvió a tus pendientes')})}}
   else if(a==='tdel'){if(armDel(id)){S.plan.todo=S.plan.todo.filter(x=>x.id!==id);savePlan()}}
   else if(a==='qadd'){const v=$('#qt').value.trim();if(!v){toast('Escribe el pendiente');return}addTodo(v,'m',0,S.hoy)}
-  else if(a==='padd'){const v=$('#pt').value.trim();if(!v){toast('Escribe el pendiente');return}addTodo(v,$('#pp').value,+$('#pc').value,$('#pd').value);toast('Pendiente agregado')}
+  else if(a==='padd'){const v=$('#pt').value.trim();if(!v){toast('Escribe el pendiente');return}{const hh=$('#ph')?$('#ph').value:'';addTodo(v,$('#pp').value,+$('#pc').value,$('#pd').value||(hh?tdy():''));if(hh){S.plan.todo[S.plan.todo.length-1].h=hh;savePlan()}}toast('Pendiente agregado')}
   else if(a==='fcat'){S.fcat=b.dataset.c;render()}
   else if(a==='bday'){const i=+b.dataset.i,j=S.nb.days.indexOf(i);j<0?S.nb.days.push(i):S.nb.days.splice(j,1);b.setAttribute('aria-pressed',j<0?'true':'false')}
   else if(a==='bcol'){S.nb.c=+b.dataset.i;const keep={t:$('#bt').value,a:$('#ba').value,b:$('#bb').value};render();$('#bt').value=keep.t;$('#ba').value=keep.a;$('#bb').value=keep.b}
@@ -844,6 +879,12 @@ document.addEventListener('click',e=>{
     savePlan();toast('Rutina cargada: ajústala a tu gusto');
   }
   else if(a==='inst'){showInstall()}
+  else if(a==='calm'){S.cal.m=b.dataset.m;render()}
+  else if(a==='calhoy'){S.cal.d=tdy();S.calTop=null;render()}
+  else if(a==='calprev'||a==='calnext'){const n=a==='calnext'?1:-1,d=parse(S.cal.d);if(S.cal.m==='dia')S.cal.d=ymd(addD(d,n));else if(S.cal.m==='semana')S.cal.d=ymd(addD(d,7*n));else S.cal.d=ymd(new Date(d.getFullYear(),d.getMonth()+n,1));render()}
+  else if(a==='calgo'){S.cal.d=b.dataset.d;S.cal.m='dia';render()}
+  else if(a==='caladd'){let m;if(b.classList.contains('calcol')){const r=b.getBoundingClientRect();m=CAL_H0*60+Math.floor(((e.clientY-r.top)/CAL_PX)*2)*30}else{const n=new Date();m=(n.getHours()+1)*60}calAddModal(b.dataset.d||tdy(),m)}
+  else if(a==='calev'){calEvModal(b.dataset.k||'t',id,b.dataset.d||((S.plan.todo.find(x=>x.id===id)||{}).d)||tdy())}
   else if(a==='negadd'){const t=$('#nnt').value.trim();if(!t){toast('Escribe el nombre de tu idea');return}S.plan.neg=S.plan.neg||[];S.plan.neg.push({id:uid(),t,por:$('#nnp').value.trim(),paso:$('#nns').value.trim(),estado:'idea',freq:+$('#nnf').value,at:Date.now()});savePlan();award(5);toast('Idea guardada 💼 Te la recordaré')}
   else if(a==='nest'){const x=negActive().find(y=>y.id===id);if(x){const i=NEST.findIndex(s=>s[0]===(x.estado||'idea'));x.estado=NEST[(i+1)%NEST.length][0];savePlan();if(x.estado==='lanzada'){award(50);confetti(true);fanfare();toast('¡Lanzaste tu negocio! 🚀🎉')}}}
   else if(a==='negstep'){const x=negActive().find(y=>y.id===id);if(x)negStep(x)}
@@ -989,6 +1030,7 @@ function nextModal(){
   else if(q.t==='neg'){const x=negActive().find(y=>y.id===q.id);if(!x){m.hidden=true;return nextModal()}
     h+='<div class="em">👋</div><h2>¡Heeey! No olvides tu idea de negocio</h2><p style="font-size:20px;color:var(--ink);font-weight:800;margin:6px 0">'+esc(x.t)+'</p>'+(x.por?'<p>💛 '+esc(x.por)+'</p>':'')+'<p>Es hora de ponerla en marcha 🚀'+(x.paso?'<br>Siguiente paso: <b style="color:var(--ink)">'+esc(x.paso)+'</b>':'')+'</p>';
     h+='<div class="fbtns" style="flex-direction:column"><button class="btn p" data-act="mnegstep" data-id="'+esc(x.id)+'">🚀 Dar un paso hoy</button><button class="btn" data-act="mnegsnz" data-id="'+esc(x.id)+'">Recuérdame mañana</button><button class="btn" data-act="mnegver">Ver mis ideas</button></div>'}
+  else if(q.t==='cal'){h+=q.html}
   else if(q.t==='bdg'){h+='<div class="em">'+q.b[1]+'</div><h2>Nueva insignia</h2><p><b style="color:var(--ink)">'+esc(q.b[2])+'</b><br>'+esc(q.b[3])+'</p><button class="btn p" data-act="mclose">¡Bien!</button>';ding();confetti(false)}
   h+='</div>';m.innerHTML=h;m.hidden=false;
 }
@@ -999,6 +1041,7 @@ document.addEventListener('click',e=>{
   if(ma==='icopy'){copyLink(b);return}
   if(ma==='ibip'){if(S.bip){S.bip.prompt();S.bip=null}return}
   if(ma==='qsave'){qSave();return}
+  if(calModalClick(ma,b))return;
   if(ma==='mnegstep'){const x=negActive().find(y=>y.id===b.dataset.id);nextModal();if(x)negStep(x);return}
   if(ma==='mnegsnz'){const x=negActive().find(y=>y.id===b.dataset.id);if(x){const t=new Date();t.setDate(t.getDate()+1);t.setHours(nSlot(x.id),0,0,0);x.snz=t.getTime();savePlan();toast('Te lo recuerdo mañana 😉')}nextModal();return}
   if(ma==='mnegver'){nextModal();S.tab='ide';render();setTimeout(()=>{const el=$('#negocios');if(el)el.scrollIntoView({behavior:'smooth'})},100);return}
@@ -1032,7 +1075,7 @@ function vLog(){
   h+='</div><p class="muted" style="margin-bottom:0">Cada ✓ es un día con meta cumplida. ¡Llena el calendario!</p></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14.5" r="6"/><path d="M8.2 9.8L5.5 3h4l2.5 5M15.8 9.8L18.5 3h-4L13 6"/><path d="M12 12v5"/></svg>Insignias ('+nb+'/'+BADGES.length+')</h3><div class="bdg">'+BADGES.map(b=>'<div class="bd '+(g.b[b[0]]?'':'off')+'"><i>'+(g.b[b[0]]?b[1]:'🔒')+'</i><b>'+esc(b[2])+'</b><small>'+esc(b[3])+'</small></div>').join('')+'</div></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4.5" rx="1.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5M12 8v13"/><path d="M12 8C10.5 4 6.5 3.5 6.5 6S9.5 8 12 8zM12 8c1.5-4 5.5-4.5 5.5-2S14.5 8 12 8z"/></svg>Mis recompensas</h3><p class="muted" style="margin-top:-4px">Cosas que te gustan. Al cumplir tu meta diaria, el cofre te da una al azar.</p>'+g.rw.map((r,i)=>'<div class="li"><span>'+esc(r)+'</span><button class="x" data-act="rwdel" data-i="'+i+'" aria-label="Quitar">×</button></div>').join('')+'<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="rwn" maxlength="70" placeholder="Ej.: Pedir mi comida favorita"><button class="btn p" data-act="rwadd">+</button></div></div>';
-  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.08-a</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
+  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.08-b</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
   return h;
 }
 
@@ -1285,6 +1328,92 @@ function vozToggle(el,b){
 }
 if(VOZ_OK){new MutationObserver(()=>{if(!vozDecor.q){vozDecor.q=1;requestAnimationFrame(()=>{vozDecor.q=0;vozDecor()})}}).observe(document.body,{childList:true,subtree:true});setTimeout(vozDecor,0)}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&VZ){try{VZ.r.stop()}catch(x){}}});
+
+// ===== calendario (Agenda): día, semana y mes =====
+const CAL_H0=6,CAL_H1=24,CAL_PX=48;
+const hhmm=m=>{m=Math.max(0,Math.min(1439,Math.round(m)));return pad(Math.floor(m/60))+':'+pad(m%60)};
+function calEvents(D){
+  const ev=[],bd=S.plan.bdone[D]||[];
+  blocksFor(D).forEach(b=>ev.push({k:'b',id:b.id,t:b.t,s:toMin(b.a),e:toMin(b.b),c:b.c||0,done:bd.includes(b.id)}));
+  S.plan.todo.filter(t=>t.d===D&&t.h).forEach(t=>{const s=toMin(t.h);ev.push({k:'t',id:t.id,t:t.t,s,e:s+(t.dur||30),c:t.c||0,done:t.done})});
+  ev.sort((a,b)=>a.s-b.s||b.e-a.e);
+  const lanes=[];ev.forEach(x=>{let i=lanes.findIndex(end=>end<=x.s);if(i<0){i=lanes.length;lanes.push(0)}lanes[i]=x.e;x.lane=i});
+  // ancho según cuántos se encimen en su grupo
+  ev.forEach(x=>{x.n=1+Math.max(0,...ev.filter(y=>y!==x&&y.s<x.e&&x.s<y.e).map(y=>y.lane),x.lane)});
+  return ev;
+}
+function calCols(days){
+  const today=tdy(),nowM=toMin(nowHM());
+  let h='<div class="calg'+(days.length>1?' wk':'')+'" style="--cols:'+days.length+'"><div class="calhd"><span></span>'+days.map(D=>{const d=parse(D);return '<button class="calday'+(D===today?' td':'')+'" data-act="calgo" data-d="'+D+'"><small>'+DAYS[wd(D)]+'</small><b>'+d.getDate()+'</b></button>'}).join('')+'</div>';
+  const ad=days.map(D=>S.plan.todo.filter(t=>t.d===D&&!t.h));
+  if(ad.some(a=>a.length))h+='<div class="calad"><span class="calhl">Sin hora</span>'+ad.map(a=>'<div>'+a.map(t=>'<button class="calev ad k'+(t.c||0)+(t.done?' dn':'')+'" data-act="calev" data-k="t" data-id="'+t.id+'">'+esc(t.t)+'</button>').join('')+'</div>').join('')+'</div>';
+  h+='<div class="calsc" id="calsc"><div class="calbody" style="height:'+(CAL_H1-CAL_H0)*CAL_PX+'px"><div class="calhrs">';
+  for(let H=CAL_H0;H<CAL_H1;H++)h+='<span style="top:'+(H-CAL_H0)*CAL_PX+'px">'+pad(H)+':00</span>';
+  h+='</div>';
+  days.forEach(D=>{
+    h+='<div class="calcol'+(D===today?' td':'')+'" data-act="caladd" data-d="'+D+'">';
+    calEvents(D).forEach(x=>{if(x.e<=CAL_H0*60)return;const s=Math.max(x.s,CAL_H0*60),top=(s-CAL_H0*60)*CAL_PX/60,ht=Math.max(20,(Math.min(x.e,CAL_H1*60)-s)*CAL_PX/60);
+      h+='<button class="calev '+(x.k==='b'?'blk':'tdo')+' k'+x.c+(x.done?' dn':'')+'" style="top:'+top+'px;height:'+ht+'px;left:calc('+(x.lane*100/x.n)+'% + 2px);width:calc('+(100/x.n)+'% - 4px)" data-act="calev" data-k="'+x.k+'" data-id="'+x.id+'" data-d="'+D+'"><b>'+esc(x.t)+'</b>'+(ht>=34?'<small>'+hhmm(x.s)+' – '+hhmm(x.e)+'</small>':'')+'</button>'});
+    if(D===today&&nowM>=CAL_H0*60)h+='<i class="calnow" style="top:'+(nowM-CAL_H0*60)*CAL_PX/60+'px"></i>';
+    h+='</div>';
+  });
+  return h+'</div></div></div>';
+}
+function calMonth(d){
+  const first=new Date(d.getFullYear(),d.getMonth(),1),start=monday(first),today=tdy();
+  const dim=new Date(d.getFullYear(),d.getMonth()+1,0).getDate(),rows=Math.ceil((((first.getDay()+6)%7)+dim)/7);
+  let h='<div class="calmo"><div class="calmh">'+DAYS.map(x=>'<span>'+x+'</span>').join('')+'</div><div class="calmg">';
+  for(let i=0;i<rows*7;i++){const x=addD(start,i),D=ymd(x),inm=x.getMonth()===d.getMonth();
+    const T=S.plan.todo.filter(t=>t.d===D).sort((a,b)=>(a.h||'99').localeCompare(b.h||'99')),nb=blocksFor(D).length;
+    h+='<button class="calc'+(inm?'':' out')+(D===today?' td':'')+'" data-act="calgo" data-d="'+D+'"><b>'+x.getDate()+'</b>'+T.slice(0,3).map(t=>'<span class="cm k'+(t.c||0)+(t.done?' dn':'')+'">'+esc(t.t)+'</span>').join('')+(T.length>3?'<span class="cmore">+'+(T.length-3)+' más</span>':'')+'</button>'}
+  return h+'</div></div>';
+}
+function vCal(){
+  const C=S.cal||(S.cal={m:'semana',d:tdy()}),d=parse(C.d);let title,body;
+  if(C.m==='dia'){title=fecha(C.d);body=calCols([C.d])}
+  else if(C.m==='semana'){const w=monday(d),days=[...Array(7)].map((_,i)=>ymd(addD(w,i))),e=addD(w,6);title=w.getDate()+' '+MES[w.getMonth()]+' – '+e.getDate()+' '+MES[e.getMonth()]+' '+e.getFullYear();body=calCols(days)}
+  else{title=MESL[d.getMonth()]+' '+d.getFullYear();body=calMonth(d)}
+  let h='<div class="calbar"><div class="chips seg">'+[['dia','Día'],['semana','Semana'],['mes','Mes']].map(([k,l])=>'<button data-act="calm" data-m="'+k+'" aria-pressed="'+(C.m===k)+'">'+l+'</button>').join('')+'</div><button class="ib" data-act="calhoy">Hoy</button></div>';
+  h+='<div class="nav"><button class="ib" data-act="calprev" aria-label="Anterior">‹</button><b class="'+(C.m==='mes'?'calti':'')+'">'+title+'</b><button class="ib" data-act="calnext" aria-label="Siguiente">›</button></div>';
+  h+='<div class="card calcard">'+body+'</div>';
+  h+='<button class="btn p" data-act="caladd" data-d="'+C.d+'" style="width:100%">＋ Agendar algo</button>';
+  h+='<p class="muted" style="text-align:center">'+(C.m==='mes'?'Toca un día para verlo por horas.':'Toca un espacio vacío para agendar algo a esa hora. Los bloques de tu rutina aparecen solos.')+'</p>';
+  return h;
+}
+function calAfter(){
+  const sc=$('#calsc');if(!sc)return;
+  sc.scrollTop=S.calTop!=null?S.calTop:Math.max(0,(toMin(nowHM())/60-CAL_H0-1.5)*CAL_PX);
+  sc.addEventListener('scroll',()=>{S.calTop=sc.scrollTop},{passive:true});
+}
+function calAddModal(D,m){
+  const durs=[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hora'],[90,'1 h 30 min'],[120,'2 horas'],[180,'3 horas']];
+  const html='<div class="em" style="font-size:46px">📅</div><h2>Agendar</h2><div class="frm" style="text-align:left"><input type="text" id="cat" maxlength="100" placeholder="¿Qué vas a hacer?"><div class="two"><input type="date" id="cad" value="'+D+'" aria-label="Día"><input type="time" id="cah" value="'+hhmm(m)+'" step="900" aria-label="Hora"></div><div class="two"><select id="cadur" aria-label="Duración">'+durs.map(([v,l])=>'<option value="'+v+'"'+(v===60?' selected':'')+'>'+l+'</option>').join('')+'</select><select id="cac" aria-label="Categoría">'+CATS.map((c,i)=>'<option value="'+i+'">'+c+'</option>').join('')+'</select></div><label class="calchk"><input type="checkbox" id="caall"> Sin hora (todo el día)</label></div><div class="fbtns"><button class="btn p" data-act="calsave">Guardar</button><button class="btn" data-act="mclose">Cancelar</button></div>';
+  S.mq.push({t:'cal',html});if($('#modal').hidden)nextModal();setTimeout(()=>{const i=$('#cat');if(i)i.focus()},120);
+}
+function calEvModal(k,id,D){
+  let html='';
+  if(k==='b'){const b=S.plan.blocks.find(x=>x.id===id);if(!b)return;const dn=(S.plan.bdone[D]||[]).includes(id);
+    html='<div class="em" style="font-size:46px">🕒</div><h2>'+esc(b.t)+'</h2><p>'+fecha(D)+' · '+b.a+' – '+b.b+'<br>'+esc(CATS[b.c||0])+' · bloque de tu rutina</p><div class="fbtns" style="flex-direction:column"><button class="btn p" data-act="calbdone" data-id="'+id+'" data-d="'+D+'">'+(dn?'↩ Marcar como pendiente':'✓ Marcar como hecho')+'</button>'+(D===tdy()&&!dn?'<button class="btn" data-act="calbfocus" data-id="'+id+'">▶ Empezar con temporizador</button>':'')+'<button class="btn" data-act="mclose">Cerrar</button></div>';}
+  else{const t=S.plan.todo.find(x=>x.id===id);if(!t)return;
+    html='<div class="em" style="font-size:46px">'+(t.done?'✅':'📌')+'</div><h2>'+esc(t.t)+'</h2><p>'+(t.d?fecha(t.d):'Sin fecha')+(t.h?' · '+t.h+' – '+hhmm(toMin(t.h)+(t.dur||30)):'')+'</p>'+
+    '<div class="frm" style="text-align:left"><div class="two"><input type="date" id="ced" value="'+(t.d||tdy())+'" aria-label="Día"><input type="time" id="ceh" value="'+(t.h||'')+'" step="900" aria-label="Hora"></div><button class="btn" data-act="calupd" data-id="'+id+'">Mover a este día y hora</button></div>'+
+    '<div class="fbtns" style="flex-direction:column"><button class="btn p" data-act="caldone" data-id="'+id+'">'+(t.done?'↩ Marcar como pendiente':'✓ Completar')+'</button>'+(t.done?'':'<button class="btn" data-act="calfocus" data-id="'+id+'">▶ Empezar con temporizador</button>')+'<button class="btn" data-act="caldel" data-id="'+id+'" style="color:var(--bad)">Eliminar</button><button class="btn" data-act="mclose">Cerrar</button></div>';}
+  S.mq.push({t:'cal',html});if($('#modal').hidden)nextModal();
+}
+function calModalClick(ma,b){
+  const id=b.dataset.id;
+  if(ma==='calsave'){const t=$('#cat').value.trim();if(!t){toast('Escribe qué vas a hacer');$('#cat').focus();return true}
+    const all=$('#caall').checked,D=$('#cad').value||tdy();
+    S.plan.todo.push({id:uid(),t,p:'m',c:+$('#cac').value,d:D,h:all?'':($('#cah').value||''),dur:+$('#cadur').value,done:false,at:Date.now()});
+    savePlan();nextModal();toast('Agendado ✓');return true}
+  if(ma==='calupd'){const t=S.plan.todo.find(x=>x.id===id);if(t){t.d=$('#ced').value||t.d;t.h=$('#ceh').value||'';savePlan();toast('Movido ✓')}nextModal();return true}
+  if(ma==='caldone'){const t=S.plan.todo.find(x=>x.id===id);if(t){t.done=!t.done;t.fin=t.done?Date.now():0;savePlan();const v=t.p==='a'?25:15;award(t.done?v:-v,{done:true})}nextModal();return true}
+  if(ma==='calfocus'){nextModal();openF('t',id);return true}
+  if(ma==='caldel'){if(armDel('cal'+id)){S.plan.todo=S.plan.todo.filter(x=>x.id!==id);savePlan();nextModal();toast('Eliminado')}return true}
+  if(ma==='calbdone'){const D=b.dataset.d,arr=S.plan.bdone[D]||(S.plan.bdone[D]=[]),i=arr.indexOf(id);i<0?arr.push(id):arr.splice(i,1);savePlan();award(i<0?10:-10,{done:true});nextModal();return true}
+  if(ma==='calbfocus'){nextModal();S.hoy=tdy();openF('b',id);return true}
+  return false;
+}
 
 // ===== modo enfoque con temporizador =====
 const tdy=()=>ymd(new Date());
