@@ -384,6 +384,27 @@ h3.hx>.ico{width:20px;height:20px;padding:7px;box-sizing:content-box;background:
 .cmore,.cbl{font-size:9px;color:var(--mute);font-style:normal;padding-left:2px}
 .calg.wk .calev{padding:2px 3px}.calg.wk .calev small{display:none}.calg.wk .calev b{white-space:normal;font-size:10px;line-height:1.15;word-break:normal;overflow-wrap:normal;hyphens:auto}
 .calev:not(.ad) b{margin-bottom:1px}
+.hor{display:flex;flex-direction:column}
+.horsin{padding:6px 4px 10px;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:6px}.horsin>small{color:var(--mute);font-weight:700;font-size:12px}
+.horrow{display:grid;grid-template-columns:62px 1fr;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line)}
+.horrow.now{background:rgba(249,115,22,.07);border-radius:12px}
+.horh{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;padding-top:6px}.horh small{display:block;font-size:11px;color:#E5484D;font-weight:700}
+.horc{display:flex;flex-direction:column;gap:6px;min-width:0}
+.horit{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:1px solid var(--ctlbd);background:var(--ctl);border-left:5px solid var(--cc);border-radius:12px;padding:9px 10px;color:var(--ink)}
+.horit.rut{background:color-mix(in srgb,var(--cc) 10%,var(--card))}
+.horit .hdot{display:none}.horit .htx{flex:1;min-width:0;overflow-wrap:anywhere}.horit b{display:block;font-size:15px}.horit small{color:var(--mute);font-size:12px}
+.horit.dn{opacity:.55}.horit.dn b{text-decoration:line-through}.hok{color:var(--c1);font-weight:800}
+.horadd{border:1px dashed var(--ctlbd);background:none;border-radius:12px;padding:7px 10px;text-align:left;color:var(--mute);font-size:13px}
+.horrow:not(:hover) .horit+.horadd{opacity:.6}
+.wkl{display:flex;flex-direction:column;gap:10px}
+.wkd{border:1px solid var(--ctlbd);border-radius:14px;padding:8px;background:var(--ctl);display:flex;flex-direction:column;gap:5px}
+.wkd.td{border-color:var(--pri);box-shadow:0 0 0 1px var(--pri) inset}
+.wkh{display:flex;justify-content:space-between;align-items:baseline;border:0;background:none;padding:2px 4px 4px;color:var(--ink)}.wkh b{font-size:16px}.wkh span{font-size:12px;color:var(--mute);text-transform:capitalize}.wkd.td .wkh span{color:var(--pri);font-weight:800}
+.wki{display:flex;align-items:center;gap:10px;border:0;border-left:4px solid var(--cc);background:color-mix(in srgb,var(--cc) 9%,transparent);border-radius:8px;padding:7px 9px;text-align:left;color:var(--ink);font-size:14px}
+.wki.rut{opacity:.8}.wki.dn{opacity:.5}.wki.dn .wkx{text-decoration:line-through}
+.wkt{font-weight:800;font-variant-numeric:tabular-nums;min-width:44px;font-size:13px}.wkx{flex:1;min-width:0;overflow-wrap:anywhere}
+.wkn{margin:2px 4px;color:var(--mute);font-size:13px}
+.calopt{display:flex;justify-content:flex-end;margin:-4px 0 8px}
 .calchk{display:flex;gap:8px;align-items:center;font-size:14px}
 </style>
 <script>(function(){var t='claro';try{t=localStorage.getItem('midia_tema')||'claro'}catch(e){}document.documentElement.dataset.tema=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='oscuro'?'#1c110b':'#FFF7EF'})()</script>
@@ -881,9 +902,10 @@ document.addEventListener('click',e=>{
   else if(a==='inst'){showInstall()}
   else if(a==='calm'){S.cal.m=b.dataset.m;render()}
   else if(a==='calhoy'){S.cal.d=tdy();S.calTop=null;render()}
-  else if(a==='calprev'||a==='calnext'){const n=a==='calnext'?1:-1,d=parse(S.cal.d);if(S.cal.m==='dia')S.cal.d=ymd(addD(d,n));else if(S.cal.m==='semana')S.cal.d=ymd(addD(d,7*n));else S.cal.d=ymd(new Date(d.getFullYear(),d.getMonth()+n,1));render()}
-  else if(a==='calgo'){S.cal.d=b.dataset.d;S.cal.m='dia';render()}
-  else if(a==='caladd'){let m;if(b.classList.contains('calcol')){const r=b.getBoundingClientRect();m=CAL_H0*60+Math.floor(((e.clientY-r.top)/CAL_PX)*2)*30}else{const n=new Date();m=(n.getHours()+1)*60}calAddModal(b.dataset.d||tdy(),m)}
+  else if(a==='calprev'||a==='calnext'){const n=a==='calnext'?1:-1,d=parse(S.cal.d);if(S.cal.m==='dia'||S.cal.m==='horario')S.cal.d=ymd(addD(d,n));else if(S.cal.m==='semana')S.cal.d=ymd(addD(d,7*n));else S.cal.d=ymd(new Date(d.getFullYear(),d.getMonth()+n,1));render()}
+  else if(a==='calgo'){S.cal.d=b.dataset.d;S.cal.m='dia';render();window.scrollTo(0,0)}
+  else if(a==='calrut'){S.cal.rut=S.cal.rut===false;render()}
+  else if(a==='caladd'){let m;if(b.dataset.m)m=+b.dataset.m;else if(b.classList.contains('calcol')){const r=b.getBoundingClientRect();m=CAL_H0*60+Math.floor(((e.clientY-r.top)/CAL_PX)*2)*30}else{const n=new Date();m=(n.getHours()+1)*60}calAddModal(b.dataset.d||tdy(),m)}
   else if(a==='calev'){calEvModal(b.dataset.k||'t',id,b.dataset.d||((S.plan.todo.find(x=>x.id===id)||{}).d)||tdy())}
   else if(a==='negadd'){const t=$('#nnt').value.trim();if(!t){toast('Escribe el nombre de tu idea');return}S.plan.neg=S.plan.neg||[];S.plan.neg.push({id:uid(),t,por:$('#nnp').value.trim(),paso:$('#nns').value.trim(),estado:'idea',freq:+$('#nnf').value,at:Date.now()});savePlan();award(5);toast('Idea guardada 💼 Te la recordaré')}
   else if(a==='nest'){const x=negActive().find(y=>y.id===id);if(x){const i=NEST.findIndex(s=>s[0]===(x.estado||'idea'));x.estado=NEST[(i+1)%NEST.length][0];savePlan();if(x.estado==='lanzada'){award(50);confetti(true);fanfare();toast('¡Lanzaste tu negocio! 🚀🎉')}}}
@@ -907,7 +929,7 @@ document.addEventListener('click',e=>{
   else if(a==='ihoy'){ideaTo(id,tdy())}
   else if(a==='iman'){ideaTo(id,ymd(addD(new Date(),1)))}
   else if(a==='idate'){S.pickDate=S.pickDate===id?null:id;render();const i=$('#idd');if(i)i.focus()}
-  else if(a==='idateok'){const v=$('#idd')&&$('#idd').value;if(!v){toast('Elige una fecha');return}ideaTo(id,v)}
+  else if(a==='idateok'){const v=$('#idd')&&$('#idd').value;if(!v){toast('Elige una fecha');return}ideaTo(id,v,($('#idt')||{}).value||'')}
   else if(a==='itop'){const x=(S.plan.ideas||[]).find(i=>i.id===id);if(!x)return;const r=dayRec(tdy()),k=r.t.findIndex(v=>!v);if(k<0){toast('Ya tienes 3 prioridades hoy. Agéndala para hoy como pendiente.');return}r.t[k]=x.t;S.plan.ideas=S.plan.ideas.filter(i=>i.id!==id);savePlan();award(3);toast('Es tu prioridad #'+(k+1)+' de hoy 🎯')}
   else if(a==='ikeep'){const x=(S.plan.ideas||[]).find(i=>i.id===id);if(x){x.k=1;savePlan();award(1);toast('Guardada como idea 💡')}}
   else if(a==='idel'){if(armDel(id)){S.plan.ideas=(S.plan.ideas||[]).filter(i=>i.id!==id);savePlan()}}
@@ -1075,7 +1097,7 @@ function vLog(){
   h+='</div><p class="muted" style="margin-bottom:0">Cada ✓ es un día con meta cumplida. ¡Llena el calendario!</p></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="14.5" r="6"/><path d="M8.2 9.8L5.5 3h4l2.5 5M15.8 9.8L18.5 3h-4L13 6"/><path d="M12 12v5"/></svg>Insignias ('+nb+'/'+BADGES.length+')</h3><div class="bdg">'+BADGES.map(b=>'<div class="bd '+(g.b[b[0]]?'':'off')+'"><i>'+(g.b[b[0]]?b[1]:'🔒')+'</i><b>'+esc(b[2])+'</b><small>'+esc(b[3])+'</small></div>').join('')+'</div></div>';
   h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4.5" rx="1.5"/><path d="M5 12.5V19a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6.5M12 8v13"/><path d="M12 8C10.5 4 6.5 3.5 6.5 6S9.5 8 12 8zM12 8c1.5-4 5.5-4.5 5.5-2S14.5 8 12 8z"/></svg>Mis recompensas</h3><p class="muted" style="margin-top:-4px">Cosas que te gustan. Al cumplir tu meta diaria, el cofre te da una al azar.</p>'+g.rw.map((r,i)=>'<div class="li"><span>'+esc(r)+'</span><button class="x" data-act="rwdel" data-i="'+i+'" aria-label="Quitar">×</button></div>').join('')+'<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="rwn" maxlength="70" placeholder="Ej.: Pedir mi comida favorita"><button class="btn p" data-act="rwadd">+</button></div></div>';
-  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.08-b</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
+  h+='<div class="card"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1"/><circle cx="15" cy="6" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="18" r="2"/></svg>Preferencias</h3><div class="li"><span>Versión de la app<br><small style="color:var(--mute)">2026.12.08-c</small></span><button class="btn" data-act="upd">Buscar actualización</button></div><div class="li"><span>Apariencia</span><button class="btn" data-act="tema">'+(document.documentElement.dataset.tema==='oscuro'?'🌙 Oscuro cálido':'☀️ Claro brillante')+'</button></div>'+acctRow()+prevRow()+'<div class="li"><span>Respaldar mis datos (descarga un archivo)</span><button class="btn" data-act="bkexp">💾 Respaldar</button></div><div class="li"><span>Restaurar desde un respaldo</span><button class="btn" data-act="bkimp">📂 Restaurar</button></div><input type="file" id="bkf" accept=".json,application/json" hidden><div class="li"><span>Tener Mi día como app en el celular</span><button class="btn" data-act="inst"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M5 20.5h14"/></svg>Instalar</button></div><div class="li"><span>Sonidos de celebración</span><button class="btn" data-act="snd">'+(g.snd?'🔊 Activados':'🔇 Apagados')+'</button></div></div>';
   return h;
 }
 
@@ -1083,8 +1105,8 @@ function vLog(){
 // ===== ideas / descarga mental =====
 function ideaAgo(at){const m=Math.round((Date.now()-at)/60000);return m<1?'ahora':m<60?'hace '+m+' min':m<1440?'hace '+Math.round(m/60)+' h':'hace '+Math.round(m/1440)+' d'}
 function ideaChips(x,kept){
-  return '<div class="chips"><button data-act="ihoy" data-id="'+x.id+'">☀️ Hoy</button><button data-act="iman" data-id="'+x.id+'">🌙 Mañana</button><button data-act="idate" data-id="'+x.id+'">📅 Otro día</button><button data-act="itop" data-id="'+x.id+'">🎯 Prioridad</button>'+(kept?'':'<button data-act="ikeep" data-id="'+x.id+'">💡 Solo idea</button>')+'</div>'+
-  (S.pickDate===x.id?'<div class="two" style="margin-top:8px"><input type="date" id="idd" min="'+tdy()+'" value="'+ymd(addD(new Date(),2))+'" aria-label="Fecha"><button class="btn p" data-act="idateok" data-id="'+x.id+'">Agendar</button></div>':'');
+  return '<div class="chips"><button data-act="ihoy" data-id="'+x.id+'">☀️ Hoy</button><button data-act="iman" data-id="'+x.id+'">🌙 Mañana</button><button data-act="idate" data-id="'+x.id+'">📅 Día y hora</button><button data-act="itop" data-id="'+x.id+'">🎯 Prioridad</button>'+(kept?'':'<button data-act="ikeep" data-id="'+x.id+'">💡 Solo idea</button>')+'</div>'+
+  (S.pickDate===x.id?'<div class="two" style="margin-top:8px"><input type="date" id="idd" min="'+tdy()+'" value="'+tdy()+'" aria-label="Día"><input type="time" id="idt" step="900" aria-label="Hora (opcional)"></div><button class="btn p" data-act="idateok" data-id="'+x.id+'" style="width:100%;margin-top:8px">Agendar en mi agenda</button>':'');
 }
 // ===== ideas de negocio con recordatorios =====
 const NEST=[['idea','💭','Idea'],['invest','🔎','Investigando'],['constr','🛠️','Construyendo'],['lanzada','🚀','Lanzada']];
@@ -1193,10 +1215,10 @@ function addIdeas(lines){
   L.forEach((t,i)=>S.plan.ideas.push({id:uid(),t:t.slice(0,120),at:now+i}));
   savePlan();return L.length;
 }
-function ideaTo(id,date){
+function ideaTo(id,date,hh){
   const x=(S.plan.ideas||[]).find(i=>i.id===id);if(!x)return;
   S.plan.ideas=S.plan.ideas.filter(i=>i.id!==id);S.pickDate=null;
-  S.plan.todo.push({id:uid(),t:x.t,p:'m',c:0,d:date,done:false,at:Date.now()});
+  S.plan.todo.push({id:uid(),t:x.t,p:'m',c:0,d:date,h:hh||'',dur:60,done:false,at:Date.now()});
   savePlan();award(3);toast('Agendado para '+(date===tdy()?'hoy':date===ymd(addD(new Date(),1))?'mañana':corta(date))+' ✓');
 }
 function qCap(){
@@ -1368,16 +1390,44 @@ function calMonth(d){
     h+='<button class="calc'+(inm?'':' out')+(D===today?' td':'')+'" data-act="calgo" data-d="'+D+'"><b>'+x.getDate()+'</b>'+T.slice(0,3).map(t=>'<span class="cm k'+(t.c||0)+(t.done?' dn':'')+'">'+esc(t.t)+'</span>').join('')+(T.length>3?'<span class="cmore">+'+(T.length-3)+' más</span>':'')+'</button>'}
   return h+'</div></div>';
 }
+function calHorario(D){
+  const C=S.cal,showR=C.rut!==false,today=tdy(),nowH=new Date().getHours();
+  const ev=calEvents(D).filter(x=>showR||x.k!=='b');
+  const sin=S.plan.todo.filter(t=>t.d===D&&!t.h);
+  let h='<div class="hor">';
+  if(sin.length)h+='<div class="horsin"><small>Sin hora</small>'+sin.map(t=>'<button class="horit k'+(t.c||0)+(t.done?' dn':'')+'" data-act="calev" data-k="t" data-id="'+t.id+'" data-d="'+D+'"><span class="hdot"></span><span class="htx">'+esc(t.t)+'</span>'+(t.done?'<span class="hok">✓</span>':'')+'</button>').join('')+'</div>';
+  for(let H=CAL_H0;H<CAL_H1;H++){
+    const it=ev.filter(x=>x.s>=H*60&&x.s<H*60+60),now=D===today&&H===nowH;
+    h+='<div class="horrow'+(now?' now':'')+'"><div class="horh">'+pad(H)+':00'+(now?'<small>Ahora</small>':'')+'</div><div class="horc">';
+    if(it.length)h+=it.map(x=>'<button class="horit k'+x.c+(x.done?' dn':'')+(x.k==='b'?' rut':'')+'" data-act="calev" data-k="'+x.k+'" data-id="'+x.id+'" data-d="'+D+'"><span class="hdot"></span><span class="htx"><b>'+esc(x.t)+'</b><small>'+hhmm(x.s)+' – '+hhmm(x.e)+(x.k==='b'?' · rutina':'')+'</small></span>'+(x.done?'<span class="hok">✓</span>':'')+'</button>').join('');
+    h+='<button class="horadd" data-act="caladd" data-d="'+D+'" data-m="'+(H*60)+'">＋ '+(it.length?'Agregar otra':'Agregar algo a las '+pad(H)+':00')+'</button>';
+    h+='</div></div>';
+  }
+  return h+'</div>';
+}
+function calWeekList(days){
+  const showR=S.cal.rut!==false,today=tdy();
+  return '<div class="wkl">'+days.map(D=>{
+    const ev=calEvents(D).filter(x=>showR||x.k!=='b'),sin=S.plan.todo.filter(t=>t.d===D&&!t.h),d=parse(D);
+    let h='<div class="wkd'+(D===today?' td':'')+'"><button class="wkh" data-act="calgo" data-d="'+D+'"><b>'+DAYSL[wd(D)]+' '+d.getDate()+'</b><span>'+(D===today?'Hoy':MESL[d.getMonth()])+'</span></button>';
+    h+=ev.map(x=>'<button class="wki k'+x.c+(x.done?' dn':'')+(x.k==='b'?' rut':'')+'" data-act="calev" data-k="'+x.k+'" data-id="'+x.id+'" data-d="'+D+'"><span class="wkt">'+hhmm(x.s)+'</span><span class="wkx">'+esc(x.t)+'</span>'+(x.done?'<span class="hok">✓</span>':'')+'</button>').join('');
+    h+=sin.map(t=>'<button class="wki k'+(t.c||0)+(t.done?' dn':'')+'" data-act="calev" data-k="t" data-id="'+t.id+'" data-d="'+D+'"><span class="wkt">—</span><span class="wkx">'+esc(t.t)+'</span>'+(t.done?'<span class="hok">✓</span>':'')+'</button>').join('');
+    if(!ev.length&&!sin.length)h+='<p class="wkn">Nada agendado</p>';
+    h+='<button class="horadd" data-act="caladd" data-d="'+D+'" data-m="540">＋ Agregar</button></div>';
+    return h;
+  }).join('')+'</div>';
+}
 function vCal(){
-  const C=S.cal||(S.cal={m:'semana',d:tdy()}),d=parse(C.d);let title,body;
-  if(C.m==='dia'){title=fecha(C.d);body=calCols([C.d])}
-  else if(C.m==='semana'){const w=monday(d),days=[...Array(7)].map((_,i)=>ymd(addD(w,i))),e=addD(w,6);title=w.getDate()+' '+MES[w.getMonth()]+' – '+e.getDate()+' '+MES[e.getMonth()]+' '+e.getFullYear();body=calCols(days)}
+  const C=S.cal||(S.cal={m:'dia',d:tdy()}),d=parse(C.d);let title,body;if(C.m==='horario')C.m='dia';
+  if(C.m==='dia'){title=(C.d===tdy()?'Hoy · ':'')+fecha(C.d);body=calHorario(C.d)}
+  else if(C.m==='semana'){const w=monday(d),days=[...Array(7)].map((_,i)=>ymd(addD(w,i))),e=addD(w,6);title=w.getDate()+' '+MES[w.getMonth()]+' – '+e.getDate()+' '+MES[e.getMonth()]+' '+e.getFullYear();body=calWeekList(days)}
   else{title=MESL[d.getMonth()]+' '+d.getFullYear();body=calMonth(d)}
   let h='<div class="calbar"><div class="chips seg">'+[['dia','Día'],['semana','Semana'],['mes','Mes']].map(([k,l])=>'<button data-act="calm" data-m="'+k+'" aria-pressed="'+(C.m===k)+'">'+l+'</button>').join('')+'</div><button class="ib" data-act="calhoy">Hoy</button></div>';
   h+='<div class="nav"><button class="ib" data-act="calprev" aria-label="Anterior">‹</button><b class="'+(C.m==='mes'?'calti':'')+'">'+title+'</b><button class="ib" data-act="calnext" aria-label="Siguiente">›</button></div>';
+  if(C.m!=='mes')h+='<div class="calopt"><button class="ib" data-act="calrut">'+(C.rut===false?'Mostrar mi rutina':'Ocultar mi rutina')+'</button></div>';
   h+='<div class="card calcard">'+body+'</div>';
   h+='<button class="btn p" data-act="caladd" data-d="'+C.d+'" style="width:100%">＋ Agendar algo</button>';
-  h+='<p class="muted" style="text-align:center">'+(C.m==='mes'?'Toca un día para verlo por horas.':'Toca un espacio vacío para agendar algo a esa hora. Los bloques de tu rutina aparecen solos.')+'</p>';
+  h+='<p class="muted" style="text-align:center">'+(C.m==='mes'?'Toca un día para verlo por horas.':C.m!=='mes'?'Toca ＋ en cualquier hora para agendar algo, o toca una actividad para completarla, moverla o empezarla.':'Toca un espacio vacío para agendar algo a esa hora. Los bloques de tu rutina aparecen solos.')+'</p>';
   return h;
 }
 function calAfter(){
