@@ -459,6 +459,30 @@ html[data-tema="oscuro"]:root:root{--hl:rgba(255,220,190,.22);--hl2:rgba(255,220
 .rw>.dragh{margin:0 -2px 0 -4px}
 .li[data-sort]{justify-content:flex-start}.li[data-sort]>span:not(.dragh){flex:1}
 .negh .dragh{margin-left:-4px}
+/* reloj arriba durante el cronómetro */
+#focus.split{padding:0;overflow:hidden}
+.fsplit{display:flex;flex-direction:column;height:100%;height:100dvh}
+.ftop{position:relative;flex:0 0 42%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#FFF1DE;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;overflow:hidden;font-family:"Nunito",ui-rounded,sans-serif;border-radius:0 0 28px 28px;box-shadow:0 10px 30px rgba(120,50,10,.25)}
+.ftop.man{background:radial-gradient(70% 60% at 30% 20%,rgba(255,170,110,.55),transparent 70%),linear-gradient(160deg,#3a1c14,#1d0f0b)}
+.ftop.tar{background:radial-gradient(70% 60% at 30% 20%,rgba(255,196,92,.5),transparent 70%),linear-gradient(160deg,#3b2412,#1c110a)}
+.ftop.noc{background:radial-gradient(70% 60% at 30% 20%,rgba(214,110,60,.32),transparent 70%),linear-gradient(160deg,#1e100d,#0f0807)}
+.fchi{color:#F7D3AE;font-weight:600;font-size:15px}
+.fct{font-size:clamp(64px,20vw,150px);font-weight:700;line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-shadow:0 0 36px rgba(255,170,100,.35)}
+.fct #fc-s{font-size:.28em;color:#E0A979;margin-left:6px;font-weight:700;letter-spacing:0}
+.fcd{color:#E9C7A3;font-size:15px}
+.fcn{color:#F3B98A;font-size:13px;text-align:center;margin-top:2px}.fcn b{color:#FFF1DE}
+.fctog{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:10px;border:1px solid rgba(255,200,150,.25);background:rgba(255,214,170,.1);color:#F7D3AE;border-radius:99px;padding:5px 11px;font-size:12px;font-weight:700}
+.fctog2{display:block;margin:0 auto 6px;border:1px solid var(--ctlbd);background:var(--ctl);color:var(--accent2,var(--pri));border-radius:99px;padding:6px 14px;font-size:13px;font-weight:700}
+.fbot{flex:1;overflow:auto;padding:10px 16px calc(24px + env(safe-area-inset-bottom,0px))}
+.fsplit .fk{margin-top:0}.fsplit .ft{font-size:20px;margin:4px 0 8px}
+.fsplit .big{width:180px;height:180px;margin-bottom:8px}.fsplit .big span{width:152px;height:152px;font-size:42px}
+.fsplit .party{font-size:56px;margin:8px 0 4px}
+@media (orientation:landscape) and (min-width:700px){
+  .fsplit{flex-direction:row}
+  .ftop{flex:0 0 46%;border-radius:0 28px 28px 0;padding-left:calc(16px + env(safe-area-inset-left,0px))}
+  .fct{font-size:clamp(80px,11vw,170px)}
+  .fbot{padding-top:calc(16px + env(safe-area-inset-top,0px))}
+}
 </style>
 <script>(function(){var t='claro';try{t=localStorage.getItem('midia_tema')||'claro'}catch(e){}document.documentElement.dataset.tema=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='oscuro'?'#1c110b':'#FFF7EF'})()</script>
 </head>
@@ -1624,6 +1648,20 @@ function applyOrder(keys){
     r.t=filled.map(i=>old.t[i]||'');r.ok=filled.map((oi,ni)=>old.ok.includes(oi)?ni:-1).filter(x=>x>=0);savePlan()}
 }
 
+// ===== reloj arriba mientras trabajas (pantalla dividida) =====
+function fsplitOn(){try{return localStorage.getItem('midia_fsplit')!=='0'}catch(e){return true}}
+function fClockHTML(){
+  const n=new Date(),hr=n.getHours(),tm=hr>=5&&hr<12?'man':hr>=12&&hr<19?'tar':'noc';
+  const hola=tm==='man'?'Buenos días ☀️':tm==='tar'?'Buenas tardes 🌤️':'Buenas noches 🌙';
+  const B=blocksFor(tdy()),hm=nowHM(),cur=B.find(b=>b.a<=hm&&hm<b.b),nx=B.find(b=>b.a>hm);
+  return '<div class="ftop '+tm+'"><button class="fctog" data-act="fclock" aria-label="Ocultar reloj">Ocultar reloj</button><div class="fchi">'+hola+'</div><div class="fct"><span id="fc-hm">'+pad(hr)+':'+pad(n.getMinutes())+'</span><span id="fc-s">'+pad(n.getSeconds())+'</span></div><div class="fcd">'+fecha(tdy())+'</div>'+(cur?'<div class="fcn">Bloque actual: <b>'+esc(cur.t)+'</b> · hasta las '+cur.b+'</div>':nx?'<div class="fcn">Siguiente: <b>'+esc(nx.t)+'</b> a las '+nx.a+'</div>':'')+'</div>';
+}
+function fWrap(h){
+  if(!fsplitOn())return '<button class="fctog2" data-act="fclock">🕰️ Mostrar reloj</button>'+h;
+  return '<div class="fsplit">'+fClockHTML()+'<div class="fbot">'+h+'</div></div>';
+}
+setInterval(()=>{if(!S.f||!fsplitOn())return;const n=new Date(),a=$('#fc-hm'),b=$('#fc-s');if(!a)return;const hm=pad(n.getHours())+':'+pad(n.getMinutes());if(a.textContent!==hm){const t=$('.ftop');if(t)t.outerHTML=fClockHTML()}else if(b)b.textContent=pad(n.getSeconds())},1000);
+
 // ===== modo enfoque con temporizador =====
 const tdy=()=>ymd(new Date());
 function persistF(){try{S.f?localStorage.setItem('midia_f',JSON.stringify(S.f)):localStorage.removeItem('midia_f')}catch(e){}}
@@ -1749,7 +1787,7 @@ function rF(){
   if(f.phase==='win'){
     h+='<div class="party">🎉</div><div class="ft">'+esc(f.msg)+'</div><p class="muted">'+esc(f.title)+'</p>'+(f.ses?'<div class="card" style="text-align:left"><h3 class="hx"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 20.5h17M7 17v-5M12 17V6.5M17 17v-8"/></svg>Resumen de tu sesión</h3>'+sesHTML(f.ses)+'</div>':'')+'<p>⏱ '+durTxt(fm)+' de enfoque hoy · 🏆 '+wn+' logro'+(wn===1?'':'s')+' hoy</p>';
     h+='<div class="fbtns"><button class="btn p" data-act="fnext">⚡ Siguiente tarea</button><button class="btn" data-act="fbreak">☕ Descanso 5 min</button><button class="btn" data-act="fexit">Cerrar</button></div><button class="btn" data-act="fundo" style="border:0;background:none;color:var(--mute)">↩ Aún no lo terminaba (deshacer)</button></div>';
-    el.innerHTML=h;paint();return;
+    el.innerHTML=fWrap(h);el.classList.toggle('split',fsplitOn());paint();return;
   }
   const L=leftNow(f),brk=f.phase==='break'||f.phase==='bend';
   h+='<div class="fk">'+(brk?'Descanso':esc(f.sub))+'</div><div class="ft">'+(brk?'☕ Pausa activa':esc(f.title))+'</div>';
@@ -1774,7 +1812,7 @@ function rF(){
     h+='<div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="fs" maxlength="80" placeholder="Agregar un paso…"><button class="btn p" data-act="fsadd">+</button></div></div>';
   }
   h+='<p class="muted" style="margin-top:18px">⏱ '+durTxt(fm)+' de enfoque hoy · 🏆 '+wn+' logro'+(wn===1?'':'s')+'</p></div>';
-  el.innerHTML=h;paint();
+  el.innerHTML=fWrap(h);el.classList.toggle('split',fsplitOn());paint();
 }
 function rFsoft(){const a=document.activeElement;if(a&&a.id==='fs')return;rF()}
 function paint(){
@@ -1799,6 +1837,7 @@ document.addEventListener('click',e=>{
   else if(a==='fbreak')breakF();
   else if(a==='fback'){acct();if(f.done){exitF();return}f.run=false;f.phase='work';f.dur=f.left=600;f.msg=pick(ANIMO);persistF();rF()}
   else if(a==='fexit')exitF();
+  else if(a==='fclock'){try{localStorage.setItem('midia_fsplit',fsplitOn()?'0':'1')}catch(x){}rF()}
   else if(a==='fundo'){S.plan.ses=(S.plan.ses||[]).filter(x=>x.id!==f.sid);f.ses=null;if(f.st)f.st.last=Date.now();
     if(f.k==='h'){const arr=S.me.done[f.key||f.date]||[];const i=arr.indexOf(f.id);if(i>=0)arr.splice(i,1);saveMe()}
     else if(f.k==='b'){const arr=S.plan.bdone[f.date]||[];const i=arr.indexOf(f.id);if(i>=0)arr.splice(i,1)}
