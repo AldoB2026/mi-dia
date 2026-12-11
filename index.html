@@ -483,6 +483,15 @@ html[data-tema="oscuro"]:root:root{--hl:rgba(255,220,190,.22);--hl2:rgba(255,220
   .fct{font-size:clamp(80px,11vw,170px)}
   .fbot{padding-top:calc(16px + env(safe-area-inset-top,0px))}
 }
+/* teléfono acostado: más espacio para el contenido */
+@media (orientation:landscape) and (max-height:500px){
+  .stick{position:static}
+  .sub{display:none}
+  .fsplit .big{width:150px;height:150px}.fsplit .big span{width:126px;height:126px;font-size:34px}
+  .fsplit .ft{font-size:18px;margin:2px 0 6px}.fsplit .cheer{margin:4px 0;padding:6px 10px}
+  .fct{font-size:clamp(64px,10vw,120px)!important}
+  #clock .ckt{font-size:clamp(80px,12vw,150px)}
+}
 </style>
 <script>(function(){var t='claro';try{t=localStorage.getItem('midia_tema')||'claro'}catch(e){}document.documentElement.dataset.tema=t;var m=document.querySelector('meta[name=theme-color]');if(m)m.content=t==='oscuro'?'#1c110b':'#FFF7EF'})()</script>
 </head>
